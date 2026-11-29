@@ -1,0 +1,1130 @@
+{
+  "server": "vLLM",
+  "version": "0.19.1",
+  "device": "cpu",
+  "model": "intfloat/multilingual-e5-small",
+  "dimensions": 384,
+  "index": "paper_chunks_cpu",
+  "questions": [
+    {
+      "question": "¿Cuál es el título del artículo?",
+      "citations": [
+        {
+          "id": "33e579ac-ffca-4564-a475-3e6c8ebc89b5",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "bd8a9cd8-5c24-456d-83d1-ae7835da1e0f",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "ad437c9d-e369-4ff3-b8d7-045688c54eb4",
+          "section": "Declarations",
+          "page": 50,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "8dc9de1c-ecf3-4e9c-95fe-bb847ca6f5db",
+          "section": "3.4  Article selection",
+          "page": 8,
+          "kind": "text",
+          "score": 0.015873015873015872
+        },
+        {
+          "id": "e2b03a8f-c5c4-4392-b5e5-db7b79b0889a",
+          "section": "From language to action: a review of large language models as autonomous agents and tool users",
+          "page": 1,
+          "kind": "text",
+          "score": 0.015625
+        }
+      ]
+    },
+    {
+      "question": "¿Quiénes son los autores del artículo?",
+      "citations": [
+        {
+          "id": "bd8a9cd8-5c24-456d-83d1-ae7835da1e0f",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "ad437c9d-e369-4ff3-b8d7-045688c54eb4",
+          "section": "Declarations",
+          "page": 50,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "fa219623-7797-47d9-9c6f-4d4d280fc74c",
+          "section": "Authors and Affiliations",
+          "page": 59,
+          "kind": "text",
+          "score": 0.015873015873015872
+        },
+        {
+          "id": "73ee3946-914e-4ec8-a3d4-475b8e6c5805",
+          "section": "References",
+          "page": 52,
+          "kind": "text",
+          "score": 0.015625
+        },
+        {
+          "id": "6b3c0452-4c94-4e24-b883-badc6fea4bbf",
+          "section": "Authors and Affiliations",
+          "page": 59,
+          "kind": "text",
+          "score": 0.015384615384615385
+        }
+      ]
+    },
+    {
+      "question": "¿En qué revista y año se publicó el artículo?",
+      "citations": [
+        {
+          "id": "79c329f2-32cf-4be6-83e4-42f3f6465823",
+          "section": "References",
+          "page": 52,
+          "kind": "text",
+          "score": 0.028629032258064516
+        },
+        {
+          "id": "33e579ac-ffca-4564-a475-3e6c8ebc89b5",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "8dc9de1c-ecf3-4e9c-95fe-bb847ca6f5db",
+          "section": "3.4  Article selection",
+          "page": 8,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "bd8a9cd8-5c24-456d-83d1-ae7835da1e0f",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "77fdf3e9-97f5-4516-a3ff-a0d59d442c6f",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué técnicas de prompting menciona la introducción como formas de mejorar el potencial de los LLMs?",
+      "citations": [
+        {
+          "id": "48c07244-a9a4-4a3f-a4f0-e62d64f85c21",
+          "section": "1  Introduction",
+          "page": 1,
+          "kind": "text",
+          "score": 0.029857397504456328
+        },
+        {
+          "id": "4921ca56-ee8f-4f10-a65f-de824fa391c9",
+          "section": "8.4  The synergistic integration of prompting, fine-tuning, and memory",
+          "page": 35,
+          "kind": "text",
+          "score": 0.028373015873015873
+        },
+        {
+          "id": "b3893add-b28f-458b-9733-37db56a35ce5",
+          "section": "Abstract",
+          "page": 1,
+          "kind": "text",
+          "score": 0.028283227848101264
+        },
+        {
+          "id": "8c9a5a97-eaf6-4f90-bf17-379fb87c3a62",
+          "section": "8.2  Fine-tuning: embedding domain expertise and core behavioral traits",
+          "page": 32,
+          "kind": "text",
+          "score": 0.028258706467661692
+        },
+        {
+          "id": "dfb20087-373c-448d-ba6e-086a51622b4f",
+          "section": "3.1  Research questions (RQs)",
+          "page": 7,
+          "kind": "text",
+          "score": 0.02804284323271665
+        }
+      ]
+    },
+    {
+      "question": "¿Qué contribuciones principales enumeran los autores en la introducción?",
+      "citations": [
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "2e06dd15-9da9-4747-a9ae-04b67352ff4d",
+          "section": "1  Introduction",
+          "page": 2,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "d2b56284-93d0-47b8-8a5a-75bb355ad344",
+          "section": "Table 5 (continued)",
+          "page": 14,
+          "kind": "table",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "e17edadc-44a8-4140-912a-4b7289ef9fee",
+          "section": "12  Conclusion",
+          "page": 49,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "fcc160ed-bf10-4d1b-b7c9-ef7b1b168c01",
+          "section": "4.2  Open-sourced LLMs for agentic applications",
+          "page": 14,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Cuántos artículos incluyeron en la revisión después del scoring temático?",
+      "citations": [
+        {
+          "id": "fb8e7f20-e941-433c-952b-01fcd408a7cf",
+          "section": "3.5  Thematic scoring for article selection",
+          "page": 9,
+          "kind": "text",
+          "score": 0.03252247488101534
+        },
+        {
+          "id": "eac020c2-83d1-4a35-9c26-42701d140b30",
+          "section": "3.5  Thematic scoring for article selection",
+          "page": 9,
+          "kind": "text",
+          "score": 0.032018442622950824
+        },
+        {
+          "id": "a4c0faf0-2602-42f3-9a03-3406951a1543",
+          "section": "3.5  Thematic scoring for article selection",
+          "page": 9,
+          "kind": "text",
+          "score": 0.03128054740957967
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.015873015873015872
+        },
+        {
+          "id": "74abb152-1503-4d61-b7d4-11a5a8f2ae4b",
+          "section": "3.5  Thematic scoring for article selection",
+          "page": 9,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué categorías de uso de herramientas describe la sección 5.1?",
+      "citations": [
+        {
+          "id": "d2b56284-93d0-47b8-8a5a-75bb355ad344",
+          "section": "Table 5 (continued)",
+          "page": 14,
+          "kind": "table",
+          "score": 0.030536130536130537
+        },
+        {
+          "id": "68db56e5-8a29-4d57-8697-9ce055c17b93",
+          "section": "Table 7 (continued)",
+          "page": 41,
+          "kind": "table",
+          "score": 0.028814262023217248
+        },
+        {
+          "id": "e4523502-37fe-4d89-a6d3-be99a9ff6c12",
+          "section": "Table",
+          "page": 6,
+          "kind": "table",
+          "score": 0.027031963470319637
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "14a57b5b-e4c6-4dee-b441-9fa233b7fad4",
+          "section": "1  Introduction",
+          "page": 3,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué es Reflexion y cómo acumula experiencia?",
+      "citations": [
+        {
+          "id": "415eacb1-d92a-4c68-bdf5-ada1171b3770",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.03252247488101534
+        },
+        {
+          "id": "e1f571eb-5c57-4baf-be40-b9c45485b083",
+          "section": "6.2  Common LLM agent frameworks",
+          "page": 21,
+          "kind": "text",
+          "score": 0.032266458495966696
+        },
+        {
+          "id": "4ef979f0-2189-4fc6-bfd0-586a29bc9aea",
+          "section": "10  Discussion",
+          "page": 44,
+          "kind": "text",
+          "score": 0.031754032258064516
+        },
+        {
+          "id": "bc46cea9-6807-40b7-b854-438492ed3f0f",
+          "section": "10  Discussion",
+          "page": 43,
+          "kind": "text",
+          "score": 0.03149801587301587
+        },
+        {
+          "id": "79c329f2-32cf-4be6-83e4-42f3f6465823",
+          "section": "References",
+          "page": 52,
+          "kind": "text",
+          "score": 0.015384615384615385
+        }
+      ]
+    },
+    {
+      "question": "¿Qué desafíos futuros identifican los autores para los agentes LLM?",
+      "citations": [
+        {
+          "id": "7f67a389-0032-4459-a73a-d5a8156c3fc9",
+          "section": "10  Discussion",
+          "page": 46,
+          "kind": "text",
+          "score": 0.030303030303030304
+        },
+        {
+          "id": "e8c9bc1d-b0fb-4010-a399-4f67cd65c378",
+          "section": "3.1  Research questions (RQs)",
+          "page": 7,
+          "kind": "text",
+          "score": 0.02964254577157803
+        },
+        {
+          "id": "1d6dd52c-3ba4-4fd9-b615-5141c73bf906",
+          "section": "1  Introduction",
+          "page": 3,
+          "kind": "text",
+          "score": 0.029116045245077504
+        },
+        {
+          "id": "2518e58e-a03a-4e1c-b11d-bea9d2d9e979",
+          "section": "3.2  Search strategies",
+          "page": 7,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "330a7f9f-ded7-4d44-b880-2f2eaf979c11",
+          "section": "1  Introduction",
+          "page": 2,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Cómo se organiza el resto del review según el final de la introducción?",
+      "citations": [
+        {
+          "id": "656d8f55-f703-427b-8cce-89543169563b",
+          "section": "3.3  Selection criteria",
+          "page": 8,
+          "kind": "text",
+          "score": 0.03149801587301587
+        },
+        {
+          "id": "5b190c34-e981-4217-91a3-613d220b4b08",
+          "section": "2  Related works",
+          "page": 3,
+          "kind": "text",
+          "score": 0.030834914611005692
+        },
+        {
+          "id": "e17edadc-44a8-4140-912a-4b7289ef9fee",
+          "section": "12  Conclusion",
+          "page": 49,
+          "kind": "text",
+          "score": 0.030798389007344232
+        },
+        {
+          "id": "7bcfe19e-aa4c-4598-934e-9b5f840712ec",
+          "section": "Fig. 1 An overview of the taxonomy used in this review",
+          "page": 3,
+          "kind": "figure",
+          "score": 0.02964426877470356
+        },
+        {
+          "id": "0205fb95-bdce-4cec-89ff-5c377b2ac3a7",
+          "section": "10  Discussion",
+          "page": 45,
+          "kind": "text",
+          "score": 0.02817460317460317
+        }
+      ]
+    },
+    {
+      "question": "Según la tabla de taxonomía, ¿qué subcategoría corresponde a 'Hierarchical & Role-Based Collaboration'?",
+      "citations": [
+        {
+          "id": "edcc9ab6-cc52-4c76-9365-5c94e86a0a3a",
+          "section": "Table 2 Taxonomy of LLM-based agentic systems",
+          "page": 5,
+          "kind": "table",
+          "score": 0.030679156908665108
+        },
+        {
+          "id": "97a4eedb-5cb7-4966-864e-b3d5be19e302",
+          "section": "2  Related works",
+          "page": 5,
+          "kind": "text",
+          "score": 0.02928692699490662
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "d5294d82-6174-4338-b0c5-e7366274dbc0",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 42,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "a6e9ab93-0220-4fb7-b4c8-2230b75e1c9e",
+          "section": "References",
+          "page": 52,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué dos países concentran la mayoría de publicaciones según la tabla de distribución geográfica?",
+      "citations": [
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.030886196246139225
+        },
+        {
+          "id": "d4be2073-871a-424f-8729-fd14e28fdfaf",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.030017921146953404
+        },
+        {
+          "id": "416bd28d-a075-4ff4-bab2-ab9ca6e17179",
+          "section": "Table 3 Geographical distribution of publications in agentic LLM research",
+          "page": 9,
+          "kind": "table",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "431ef4d0-8b12-4990-ad84-52e24e0b25d3",
+          "section": "3.5  Thematic scoring for article selection",
+          "page": 9,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "d2b56284-93d0-47b8-8a5a-75bb355ad344",
+          "section": "Table 5 (continued)",
+          "page": 14,
+          "kind": "table",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué limitaciones aparecen en la tabla comparativa de datasets alrededor de la página 41?",
+      "citations": [
+        {
+          "id": "bd352bf7-43cb-4cef-9722-1b32e392ee35",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 41,
+          "kind": "text",
+          "score": 0.031054405392392875
+        },
+        {
+          "id": "8f9a00af-629e-4676-93f9-4bf30b506e8c",
+          "section": "References",
+          "page": 54,
+          "kind": "text",
+          "score": 0.029906956136464335
+        },
+        {
+          "id": "6d6a5ba2-59dc-4ac7-a8eb-35755118dd1c",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.02715098147128967
+        },
+        {
+          "id": "d9ec83be-a282-49e2-a28e-d2a336df15c7",
+          "section": "References",
+          "page": 53,
+          "kind": "text",
+          "score": 0.02632034632034632
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué limitaciones de los agentes LLM se ilustran en la Figura 7?",
+      "citations": [
+        {
+          "id": "7f67a389-0032-4459-a73a-d5a8156c3fc9",
+          "section": "10  Discussion",
+          "page": 46,
+          "kind": "text",
+          "score": 0.03252247488101534
+        },
+        {
+          "id": "a9b99f82-06e1-4902-bcc1-88218f0682c2",
+          "section": "Fig. 7 Limitations in the current landscape of LLM-based agents and corresponding mitigation strategies",
+          "page": 46,
+          "kind": "figure",
+          "score": 0.03200204813108039
+        },
+        {
+          "id": "3189a96c-0068-4980-9e6d-e6654f30cb87",
+          "section": "11  Future directions",
+          "page": 46,
+          "kind": "text",
+          "score": 0.030536130536130537
+        },
+        {
+          "id": "14a57b5b-e4c6-4dee-b441-9fa233b7fad4",
+          "section": "1  Introduction",
+          "page": 3,
+          "kind": "text",
+          "score": 0.02797339593114241
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué frameworks comunes para agentes únicos y múltiples compara la Figura 6?",
+      "citations": [
+        {
+          "id": "e4047b68-2093-4975-b14c-402d780d57af",
+          "section": "6.2  Common LLM agent frameworks",
+          "page": 21,
+          "kind": "text",
+          "score": 0.03278688524590164
+        },
+        {
+          "id": "8bb82948-98aa-442a-bb6b-c5fa67ad0d05",
+          "section": "Fig. 6 Common LLM agent frameworks used in single- and multi-agent LLMs",
+          "page": 21,
+          "kind": "figure",
+          "score": 0.03225806451612903
+        },
+        {
+          "id": "ceeb25be-c3df-4930-993d-29f58967bafb",
+          "section": "6.2  Common LLM agent frameworks",
+          "page": 21,
+          "kind": "text",
+          "score": 0.029206349206349208
+        },
+        {
+          "id": "bc46cea9-6807-40b7-b854-438492ed3f0f",
+          "section": "10  Discussion",
+          "page": 43,
+          "kind": "text",
+          "score": 0.02651914295749912
+        },
+        {
+          "id": "14a57b5b-e4c6-4dee-b441-9fa233b7fad4",
+          "section": "1  Introduction",
+          "page": 3,
+          "kind": "text",
+          "score": 0.025978407557354925
+        }
+      ]
+    },
+    {
+      "question": "¿Cuál es el precio actual del bitcoin?",
+      "citations": [
+        {
+          "id": "33e579ac-ffca-4564-a475-3e6c8ebc89b5",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "e2b03a8f-c5c4-4392-b5e5-db7b79b0889a",
+          "section": "From language to action: a review of large language models as autonomous agents and tool users",
+          "page": 1,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "0578c871-c91f-4370-bf6e-da9033efa8ad",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 42,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "bd8a9cd8-5c24-456d-83d1-ae7835da1e0f",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "68db56e5-8a29-4d57-8697-9ce055c17b93",
+          "section": "Table 7 (continued)",
+          "page": 41,
+          "kind": "table",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Cómo se escribe un bucle for en Python?",
+      "citations": [
+        {
+          "id": "dcc17746-c70c-4785-951a-4ef621f936b8",
+          "section": "References",
+          "page": 54,
+          "kind": "text",
+          "score": 0.031024531024531024
+        },
+        {
+          "id": "40d9a0f5-720d-4479-bb2d-af86c6424b0d",
+          "section": "References",
+          "page": 53,
+          "kind": "text",
+          "score": 0.029418126757516764
+        },
+        {
+          "id": "a2d6254e-2434-4c4a-9ed8-f86079f5eda6",
+          "section": "References",
+          "page": 57,
+          "kind": "text",
+          "score": 0.027417840375586856
+        },
+        {
+          "id": "c0fa9ac6-a006-44b3-8432-09bcaee2c552",
+          "section": "5.2  Usage of tools across code generation, API use, and system-level integration",
+          "page": 17,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "bd8a9cd8-5c24-456d-83d1-ae7835da1e0f",
+          "section": "References",
+          "page": 56,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Quién ganó el Mundial de futbol 2022?",
+      "citations": [
+        {
+          "id": "33e579ac-ffca-4564-a475-3e6c8ebc89b5",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "5a2bab67-f5d2-4e12-93c5-d39aac0b7ff4",
+          "section": "From language to action: a review of large language models as autonomous agents and tool users",
+          "page": 1,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "a724b469-b64b-4332-9f03-7b3a27eb46c2",
+          "section": "References",
+          "page": 52,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "eb7cb531-4fe7-4d6b-89c5-7559bc1850b2",
+          "section": "Authors and Affiliations",
+          "page": 59,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "d4be2073-871a-424f-8729-fd14e28fdfaf",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Cuántos artículos de conferencias A*, conferencias A y revistas Q1 aparecen en la Figura 3A?",
+      "citations": [
+        {
+          "id": "8dc9de1c-ecf3-4e9c-95fe-bb847ca6f5db",
+          "section": "3.4  Article selection",
+          "page": 8,
+          "kind": "text",
+          "score": 0.032018442622950824
+        },
+        {
+          "id": "b3893add-b28f-458b-9733-37db56a35ce5",
+          "section": "Abstract",
+          "page": 1,
+          "kind": "text",
+          "score": 0.029386529386529386
+        },
+        {
+          "id": "54dcc5d4-9ce7-44b9-982b-df0eb4dc2bf9",
+          "section": "References",
+          "page": 54,
+          "kind": "text",
+          "score": 0.027417840375586856
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "d4be2073-871a-424f-8729-fd14e28fdfaf",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.016129032258064516
+        }
+      ]
+    },
+    {
+      "question": "¿Qué criterios de exclusión aparecen en la Figura 2 para descartar trabajos puramente teóricos?",
+      "citations": [
+        {
+          "id": "2920912f-7acf-47cd-926d-b01e35ff7070",
+          "section": "3.2  Search strategies",
+          "page": 8,
+          "kind": "text",
+          "score": 0.031544957774465976
+        },
+        {
+          "id": "1eeff297-adea-4e43-b8b4-f6b70b9ab928",
+          "section": "Fig. 2 Inclusion and exclusion criteria for article selection",
+          "page": 8,
+          "kind": "figure",
+          "score": 0.030834914611005692
+        },
+        {
+          "id": "13c48ff3-8004-4baf-833d-9fb2f428e7c5",
+          "section": "Figure 2",
+          "page": 1,
+          "kind": "figure",
+          "score": 0.029513888888888888
+        },
+        {
+          "id": "656d8f55-f703-427b-8cce-89543169563b",
+          "section": "3.3  Selection criteria",
+          "page": 8,
+          "kind": "text",
+          "score": 0.029030910609857977
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué ilustra la Figura 4 sobre el framework LOMAR?",
+      "citations": [
+        {
+          "id": "d00e6604-2420-4397-ac01-e710e86ecbfa",
+          "section": "6.1.1  Single-agent LLM system",
+          "page": 19,
+          "kind": "text",
+          "score": 0.03278688524590164
+        },
+        {
+          "id": "f0d0cc31-8fe6-4b18-b4f5-a330b7fc261f",
+          "section": "Fig. 4 An illustration of the LOMAR framework",
+          "page": 19,
+          "kind": "figure",
+          "score": 0.03225806451612903
+        },
+        {
+          "id": "e4ea2edb-a405-4e5a-a5e7-5f82b41ce995",
+          "section": "6.1.1  Single-agent LLM system",
+          "page": 19,
+          "kind": "text",
+          "score": 0.031746031746031744
+        },
+        {
+          "id": "4921ca56-ee8f-4f10-a65f-de824fa391c9",
+          "section": "8.4  The synergistic integration of prompting, fine-tuning, and memory",
+          "page": 35,
+          "kind": "text",
+          "score": 0.028205128205128206
+        },
+        {
+          "id": "46bf88bd-aab6-4519-bb4e-afe7b098a918",
+          "section": "References",
+          "page": 50,
+          "kind": "text",
+          "score": 0.025974025974025976
+        }
+      ]
+    },
+    {
+      "question": "¿Cómo ilustra la Figura 5 la interacción de varios agentes con un entorno multimodal?",
+      "citations": [
+        {
+          "id": "234f0957-c527-4fdb-a4da-f9e63201ccf7",
+          "section": "Fig. 5 A general overview of a multi-agent LLM system. Here, three agents operate within a multimodal environment where they act, generate results, and exchange feedback. Each agent is equipped with inter -nal modules (brain), including memory, reasoning, and planning, that guide its behavior. Through collab -orative communication, agents perceive the environment, coordinate strategies, and ultimately take action",
+          "page": 20,
+          "kind": "figure",
+          "score": 0.03128054740957967
+        },
+        {
+          "id": "d4b92425-e0e8-4768-acff-950b968e6650",
+          "section": "6.1.2  Multi-agent LLM systems",
+          "page": 20,
+          "kind": "text",
+          "score": 0.03125763125763126
+        },
+        {
+          "id": "d2b56284-93d0-47b8-8a5a-75bb355ad344",
+          "section": "Table 5 (continued)",
+          "page": 14,
+          "kind": "table",
+          "score": 0.031054405392392875
+        },
+        {
+          "id": "fcc160ed-bf10-4d1b-b7c9-ef7b1b168c01",
+          "section": "4.2  Open-sourced LLMs for agentic applications",
+          "page": 14,
+          "kind": "text",
+          "score": 0.029030910609857977
+        },
+        {
+          "id": "ff973afc-3f06-4f7d-9a69-0a50bf7ab318",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.02871794871794872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué compara la Tabla 4 sobre los LLM propietarios usados en investigación de agentes?",
+      "citations": [
+        {
+          "id": "7d83ba69-fef5-4ef9-85f0-6fd4d5c41bad",
+          "section": "6.3.1  Single-agent LLM systems' application domain",
+          "page": 22,
+          "kind": "text",
+          "score": 0.029211087420042643
+        },
+        {
+          "id": "d00e6604-2420-4397-ac01-e710e86ecbfa",
+          "section": "6.1.1  Single-agent LLM system",
+          "page": 19,
+          "kind": "text",
+          "score": 0.028814262023217248
+        },
+        {
+          "id": "14a57b5b-e4c6-4dee-b441-9fa233b7fad4",
+          "section": "1  Introduction",
+          "page": 3,
+          "kind": "text",
+          "score": 0.028309409888357256
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "81b97c09-e0ee-4909-97d8-65db1a1a5160",
+          "section": "Table 1 Comparative analysis of existing survey papers on LLM agents and tool use based on key research questions",
+          "page": 4,
+          "kind": "table",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué familias de modelos abiertos aparecen en la Tabla 5?",
+      "citations": [
+        {
+          "id": "d2b56284-93d0-47b8-8a5a-75bb355ad344",
+          "section": "Table 5 (continued)",
+          "page": 14,
+          "kind": "table",
+          "score": 0.03200204813108039
+        },
+        {
+          "id": "59ead458-e30a-4c07-a8e5-7836f0454a38",
+          "section": "Figure 5",
+          "page": 3,
+          "kind": "figure",
+          "score": 0.029877369007803793
+        },
+        {
+          "id": "553f72b4-101b-4dec-a6f6-55a41377b44d",
+          "section": "Table 5 Overview of the open-source LLMs for LLM agent research",
+          "page": 13,
+          "kind": "table",
+          "score": 0.028371628371628373
+        },
+        {
+          "id": "0bdc1bfd-dbbb-4008-8a95-0baf8a6858c3",
+          "section": "4.2  Open-sourced LLMs for agentic applications",
+          "page": 12,
+          "kind": "text",
+          "score": 0.026547116736990152
+        },
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        }
+      ]
+    },
+    {
+      "question": "¿Qué tipo de herramientas relaciona la Tabla 6 con las capacidades de los agentes?",
+      "citations": [
+        {
+          "id": "d7f74743-84b2-4890-8dfb-d317255533ee",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "17e54d99-e09e-4d55-8746-fa8db8e65ec1",
+          "section": "9.1  Task-oriented and interactive benchmarks",
+          "page": 37,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "d4be2073-871a-424f-8729-fd14e28fdfaf",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "fb773727-6ebe-4b79-b3fa-c3f963b08708",
+          "section": "Table 6 Overview of the tools usage across LLM agents' capabilities",
+          "page": 16,
+          "kind": "table",
+          "score": 0.016129032258064516
+        },
+        {
+          "id": "7d83ba69-fef5-4ef9-85f0-6fd4d5c41bad",
+          "section": "6.3.1  Single-agent LLM systems' application domain",
+          "page": 22,
+          "kind": "text",
+          "score": 0.015873015873015872
+        }
+      ]
+    },
+    {
+      "question": "¿Qué diferencia establece la sección 8.4 entre prompting y fine-tuning al orientar el comportamiento de un agente?",
+      "citations": [
+        {
+          "id": "8c9a5a97-eaf6-4f90-bf17-379fb87c3a62",
+          "section": "8.2  Fine-tuning: embedding domain expertise and core behavioral traits",
+          "page": 32,
+          "kind": "text",
+          "score": 0.03252247488101534
+        },
+        {
+          "id": "8eec164b-b807-4d59-8961-5b7f089f8674",
+          "section": "10  Discussion",
+          "page": 45,
+          "kind": "text",
+          "score": 0.031544957774465976
+        },
+        {
+          "id": "4921ca56-ee8f-4f10-a65f-de824fa391c9",
+          "section": "8.4  The synergistic integration of prompting, fine-tuning, and memory",
+          "page": 35,
+          "kind": "text",
+          "score": 0.03125763125763126
+        },
+        {
+          "id": "6e6a4b8c-acf4-4c08-b26a-8085f45929a4",
+          "section": "8.4  The synergistic integration of prompting, fine-tuning, and memory",
+          "page": 35,
+          "kind": "text",
+          "score": 0.031024531024531024
+        },
+        {
+          "id": "dfb20087-373c-448d-ba6e-086a51622b4f",
+          "section": "3.1  Research questions (RQs)",
+          "page": 7,
+          "kind": "text",
+          "score": 0.0304147465437788
+        }
+      ]
+    },
+    {
+      "question": "¿Qué papeles cumplen ToolBench y ToolEval en ToolLLM?",
+      "citations": [
+        {
+          "id": "17e54d99-e09e-4d55-8746-fa8db8e65ec1",
+          "section": "9.1  Task-oriented and interactive benchmarks",
+          "page": 37,
+          "kind": "text",
+          "score": 0.03278688524590164
+        },
+        {
+          "id": "05b45716-9f9f-4874-b70d-a7b5ef9c55d0",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 42,
+          "kind": "text",
+          "score": 0.031754032258064516
+        },
+        {
+          "id": "a4fa4c59-cf1a-4978-a2c2-8efbecb55c34",
+          "section": "References",
+          "page": 55,
+          "kind": "text",
+          "score": 0.030834914611005692
+        },
+        {
+          "id": "6d4b5bb0-f2c7-48d8-ace9-7e277988675d",
+          "section": "9.2  Methodologies and metrics for evaluation",
+          "page": 38,
+          "kind": "text",
+          "score": 0.030158730158730156
+        },
+        {
+          "id": "917a2971-4e35-4d13-b75e-0e43c04a0c96",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 39,
+          "kind": "text",
+          "score": 0.028850145288501453
+        }
+      ]
+    },
+    {
+      "question": "¿Qué capacidad evalúa IN3 cuando el agente hace preguntas de aclaración?",
+      "citations": [
+        {
+          "id": "e27846c8-9a25-43f7-8e65-cfbd580024fb",
+          "section": "9.1  Task-oriented and interactive benchmarks",
+          "page": 37,
+          "kind": "text",
+          "score": 0.031544957774465976
+        },
+        {
+          "id": "cb804799-4154-4473-8c7c-e75c3582febf",
+          "section": "9.3  Datasets for agent training and grounding",
+          "page": 39,
+          "kind": "text",
+          "score": 0.02871794871794872
+        },
+        {
+          "id": "edd54c28-fbea-4b8b-a17b-b9aae542f99c",
+          "section": "4.2  Open-sourced LLMs for agentic applications",
+          "page": 14,
+          "kind": "text",
+          "score": 0.027106227106227107
+        },
+        {
+          "id": "33e579ac-ffca-4564-a475-3e6c8ebc89b5",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.01639344262295082
+        },
+        {
+          "id": "d4be2073-871a-424f-8729-fd14e28fdfaf",
+          "section": "References",
+          "page": 51,
+          "kind": "text",
+          "score": 0.016129032258064516
+        }
+      ]
+    }
+  ]
+}

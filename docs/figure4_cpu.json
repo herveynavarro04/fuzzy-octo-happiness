@@ -1,0 +1,8 @@
+{
+  "kind": "figure",
+  "page": 19,
+  "section": "Fig. 4 An illustration of the LOMAR framework",
+  "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+  "prompt": "The header is LOMAR. Its five branches are labeled LLM, Objective, Memory, Action, and Rethink. Describe the branching layout and name those five labels.",
+  "text": "The five labels are LLM, Objective, Memory, Action, and Rethink."
+}

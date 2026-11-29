@@ -8,6 +8,8 @@ from typing import Optional
 
 import redis.asyncio as redis
 
+from retrieval.settings import get_settings
+
 _CLIENT: redis.Redis | None = None
 
 HISTORY_TTL = 60 * 60 * 24      # 24h
@@ -53,7 +55,20 @@ async def read_history(session_id: str) -> list[dict]:
 # --------- single-mode cache ---------
 
 def _answer_key(question: str) -> str:
-    return f"answer:single:{question.strip().lower()}"
+    settings = get_settings()
+    config = json.dumps([
+        settings.fake_models,
+        settings.llm_model,
+        settings.embed_model,
+        settings.embed_url,
+        settings.embed_max_tokens,
+        settings.opensearch_index,
+        settings.use_reranker,
+        settings.rerank_model,
+        settings.rerank_url,
+        os.environ.get("OLLAMA_PREFETCH", ""),
+    ], separators=(",", ":"))
+    return f"answer:single:{config}:{question.strip().lower()}"
 
 
 async def get_cached_answer(question: str) -> Optional[dict]:

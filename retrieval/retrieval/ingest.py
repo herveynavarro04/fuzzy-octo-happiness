@@ -38,7 +38,7 @@ def stage_chunks() -> None:
     pdf = Path(s.paper_path)
     if not pdf.exists():
         raise SystemExit(f"PAPER_PATH not found: {pdf}")
-    n = run_chunker(pdf, CHUNKS_PATH, FIGURES_DIR)
+    n = run_chunker(pdf, CHUNKS_PATH, FIGURES_DIR, allow_fallback=s.fake_models)
     log.info("wrote %d chunks -> %s", n, CHUNKS_PATH)
 
 
@@ -52,14 +52,12 @@ def stage_figures() -> None:
         if c.kind != "figure":
             continue
         img = FIGURES_DIR / f"{c.id}.png"
-        # fallback: cualquier figure_XXX.png suelta
-        if not img.exists():
-            candidates = sorted(FIGURES_DIR.glob("figure_*.png"))
-            if not candidates:
-                continue
-            img = candidates[updated % len(candidates)]
+        if not img.is_file():
+            raise SystemExit(f"Figure image missing for {c.id}; rerun the 'chunks' stage")
         c.text = vlm.describe(img, hint=c.section)
         updated += 1
+    if not updated:
+        raise SystemExit("No figure chunks found; verify the Docling extraction")
     _write_chunks(chunks, CHUNKS_PATH)
     log.info("described %d figures", updated)
 

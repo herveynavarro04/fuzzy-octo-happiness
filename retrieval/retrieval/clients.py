@@ -53,10 +53,10 @@ class EmbeddingsClient:
         if self.s.fake_models:
             return [_fake_embed(t, self.s.embed_dim) for t in inputs]
 
-        resp = self._http().post(
-            "/embeddings",
-            json={"model": self.s.embed_model, "input": inputs, "encoding_format": "float"},
-        )
+        payload = {"model": self.s.embed_model, "input": inputs, "encoding_format": "float"}
+        if self.s.embed_max_tokens is not None:
+            payload["truncate_prompt_tokens"] = self.s.embed_max_tokens
+        resp = self._http().post("/embeddings", json=payload)
         resp.raise_for_status()
         data = resp.json()["data"]
         out: list[list[float]] = []
@@ -73,9 +73,7 @@ class EmbeddingsClient:
 
 class RerankClient:
     """
-    Usa /v1/score de vLLM. La model card del reranker especifica un chat
-    template para scoring; vLLM lo aplica por detrás cuando se levanta con
-    --task score. El cliente solo manda (query, documents) y lee 'score'.
+    Usa /v1/score de vLLM con la plantilla configurada en el servidor.
     """
 
     def __init__(self, settings: Settings | None = None, *, client: httpx.Client | None = None):

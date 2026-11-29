@@ -70,7 +70,11 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
 def retrieve(query: str, k: int = 5) -> list[Chunk]:
     s = get_settings()
 
-    cache_key = f"retrieve:{s.embed_model}:{s.use_reranker}:{k}:{query}"
+    config = json.dumps([
+        s.fake_models, s.embed_model, s.embed_url, s.embed_max_tokens, s.opensearch_index,
+        s.use_reranker, s.rerank_model, s.rerank_url,
+    ], separators=(",", ":"))
+    cache_key = f"retrieve:{config}:{k}:{query}"
     r = _redis()
     try:
         cached = r.get(cache_key)

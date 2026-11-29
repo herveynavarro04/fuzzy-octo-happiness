@@ -5,15 +5,15 @@ los contenedores (volumen `hfcache` en el compose -> HF_HOME=/models).
 
 Uso en la Mac de Miguel:
 
-    export HUGGING_FACE_HUB_TOKEN=hf_xxx            # si los modelos lo requieren
+    export HF_TOKEN=hf_xxx            # si los modelos lo requieren
     export HF_HOME=$PWD/data/hf_cache               # o la ruta del volumen
     python scripts/download_models.py               # los tres
     python scripts/download_models.py embed rerank  # subset
 
 En el contenedor:
 
-    docker compose -f infra/docker-compose.yml run --rm vllm-embed \
-        python /app/scripts/download_models.py embed
+    docker compose -f infra/docker-compose.yml --env-file .env run --rm --no-deps --entrypoint python vllm-embed \
+        /app/scripts/download_models.py embed
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def main(targets: list[str]) -> None:
     for key in targets:
         repo = MODELS[key]
         print(f"[download] {key} -> {repo}")
-        path = snapshot_download(repo_id=repo, cache_dir=cache)
+        path = snapshot_download(repo_id=repo)
         print(f"[download] OK {key} at {path}")
 
 

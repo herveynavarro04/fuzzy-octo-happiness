@@ -71,7 +71,7 @@ def main(base: str, n: int, redis_url: str) -> int:
     deleted = _flush_cache(redis_url)
     print(f"flushed {deleted} answer:single:* keys")
 
-    with httpx.Client(base_url=base, timeout=60.0) as client:
+    with httpx.Client(base_url=base, timeout=180.0) as client:
         miss = _run(client, qs)
         hit  = _run(client, qs)
 

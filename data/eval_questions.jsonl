@@ -12,7 +12,17 @@
 {"question":"¿Qué dos países concentran la mayoría de publicaciones según la tabla de distribución geográfica?","expected_section":"Table","expected_page":9}
 {"question":"¿Qué limitaciones aparecen en la tabla comparativa de datasets alrededor de la página 41?","expected_section":"Table","expected_page":41}
 {"question":"¿Qué limitaciones de los agentes LLM se ilustran en la Figura 7?","expected_section":"Future directions","expected_page":46}
-{"question":"¿Qué muestra la figura del pipeline PRISMA de selección de artículos?","expected_section":"","expected_page":9}
+{"question":"¿Qué frameworks comunes para agentes únicos y múltiples compara la Figura 6?","expected_section":"Common LLM agent frameworks","expected_page":21}
 {"question":"¿Cuál es el precio actual del bitcoin?","expected_section":"none","expected_page":0}
 {"question":"¿Cómo se escribe un bucle for en Python?","expected_section":"none","expected_page":0}
 {"question":"¿Quién ganó el Mundial de futbol 2022?","expected_section":"none","expected_page":0}
+{"question":"¿Cuántos artículos de conferencias A*, conferencias A y revistas Q1 aparecen en la Figura 3A?","expected_section":"Article selection","expected_page":8}
+{"question":"¿Qué criterios de exclusión aparecen en la Figura 2 para descartar trabajos puramente teóricos?","expected_section":"Selection criteria","expected_page":8}
+{"question":"¿Qué ilustra la Figura 4 sobre el framework LOMAR?","expected_section":"Single-agent LLM system","expected_page":19}
+{"question":"¿Cómo ilustra la Figura 5 la interacción de varios agentes con un entorno multimodal?","expected_section":"Multi-agent LLM systems","expected_page":20}
+{"question":"¿Qué compara la Tabla 4 sobre los LLM propietarios usados en investigación de agentes?","expected_section":"Table","expected_page":11}
+{"question":"¿Qué familias de modelos abiertos aparecen en la Tabla 5?","expected_section":"Table","expected_page":13}
+{"question":"¿Qué tipo de herramientas relaciona la Tabla 6 con las capacidades de los agentes?","expected_section":"Table","expected_page":16}
+{"question":"¿Qué diferencia establece la sección 8.4 entre prompting y fine-tuning al orientar el comportamiento de un agente?","expected_section":"synergistic integration","expected_page":35}
+{"question":"¿Qué papeles cumplen ToolBench y ToolEval en ToolLLM?","expected_section":"","expected_page":37}
+{"question":"¿Qué capacidad evalúa IN3 cuando el agente hace preguntas de aclaración?","expected_section":"","expected_page":37}

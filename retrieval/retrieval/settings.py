@@ -35,6 +35,7 @@ class Settings:
     opensearch_index: str
 
     redis_url: str
+    embed_max_tokens: int | None = None
 
 
 @lru_cache(maxsize=1)
@@ -55,4 +56,5 @@ def get_settings() -> Settings:
         opensearch_url=os.environ.get("OPENSEARCH_URL", "http://opensearch:9200"),
         opensearch_index=os.environ.get("OPENSEARCH_INDEX", "paper_chunks"),
         redis_url=os.environ.get("REDIS_URL", "redis://redis:6379/0"),
+        embed_max_tokens=int(os.environ["EMBED_MAX_TOKENS"]) if os.environ.get("EMBED_MAX_TOKENS") else None,
     )

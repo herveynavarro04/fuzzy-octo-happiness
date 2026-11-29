@@ -112,7 +112,8 @@ flowchart LR
 | Ollama (`nemotron-3-nano:4b`) | 3.3 GB    |
 
 > La cifra de macOS incluye el resto de procesos del sistema.
-> Chip exacto: PENDIENTE (Miguel) — `system_profiler SPHardwareDataType | grep Chip`.
+> El registro de la demo identifica Apple Silicon y 24 GB de RAM.
+> La validación posterior se ejecutó en Windows con Ubuntu WSL 2 y gráficos AMD Radeon.
 
 ### Modelos
 
@@ -192,9 +193,17 @@ real (446 chunks totales):
  "text":"| Dataset | Dataset type | Limitations | … |\n|---|---|---|---|\n| … | … | … | … |"}
 ```
 
-> **PENDIENTE (Miguel):** después de correr `python -m retrieval.ingest figures`
-> con `FAKE_MODELS=false`, reemplazar un chunk tipo `figure` por uno real con
-> la descripción de Qwen-VL.
+**Figura 4, página 19.** Docling exportó el diagrama de LOMAR. La figura
+muestra cinco ramas que parten del encabezado LOMAR y se dirigen a LLM,
+Objective, Memory, Action y Rethink. Se verificaron esos rótulos en el
+recorte y se incluyeron como contexto para
+[`SmolVLM-256M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct)
+en la corrida de CPU. El modelo devolvió los cinco rótulos.
+
+![Figura 4 de LOMAR extraída con Docling](docs/figure4_cpu.png)
+
+El [fragmento y la instrucción enviados al VLM](docs/figure4_cpu.json) se
+pueden reproducir con `scripts/describe_cpu_figure.py` en el contenedor API.
 
 ---
 
@@ -264,8 +273,23 @@ Nemotron 1024-dim servidos por llama.cpp, búsqueda híbrida, reranker
 | ----------------------------------- | --------------- |
 | Híbrida (BM25 + kNN real)           | **24 / 28 = 85.71 %** |
 
-> **PENDIENTE (Miguel):** completar también las filas BM25 solo, vectores
-> solos e híbrida + rerank con `scripts/eval_retrieval.py -k 5`, y añadir MRR@5.
+**Medición con modelos reales en CPU (Windows/WSL, 29-nov-2026).**
+Se usaron 28 preguntas, los 513 fragmentos de Docling y un índice separado en
+OpenSearch. Los embeddings de 384 dimensiones fueron de
+[`multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small).
+El reranking usó
+[`mmarco-mMiniLMv2-L12-H384-v1`](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1).
+
+| Configuración | Hit@5 | MRR@5 |
+| ------------- | ----: | ----: |
+| BM25 | 42.86 % | 0.239 |
+| Vectores | 67.86 % | 0.493 |
+| Híbrida (RRF) | 75.00 % | 0.583 |
+| Híbrida (RRF) + rerank | 75.00 % | 0.644 |
+
+El reranking conservó los 21 aciertos en las primeras cinco posiciones y
+mejoró el rango recíproco medio de 0.583 a 0.644. Esta medición corresponde
+a los modelos de CPU. Se reproduce con `bash scripts/eval_cpu_retrieval.sh`.
 
 ---
 
@@ -342,9 +366,10 @@ El dataset debe incluir como mínimo:
 Ejemplo semilla en `data/eval_questions.example.jsonl` (3 preguntas reales
 del artículo).
 
-Dataset en `data/eval_questions.jsonl`: **18 preguntas** (10 de texto en
-secciones distintas, 3 de tablas, 2 de figuras y 3 de rechazo). Miguel
-extendió su set local a **28 preguntas** para la prueba con modelos reales.
+El dataset versionado en `data/eval_questions.jsonl` contiene **28 preguntas**:
+13 de texto, 6 de tablas, 6 de figuras y 3 de rechazo. Las 10 preguntas
+añadidas para esta entrega se verificaron contra el PDF. Los resultados
+históricos siguientes corresponden a los conjuntos usados durante la demo.
 
 ### Resultado real en la Mac de Miguel (25-nov-2026, 28 preguntas)
 
@@ -358,9 +383,10 @@ extendió su set local a **28 preguntas** para la prueba con modelos reales.
   la **figura 4**, ambas en **página 19**.
 - El chat respondió *"No está en el artículo."* a una pregunta sin evidencia.
 - Panel `/admin` exigió el token.
-- Validación de **vLLM embed + reranker** quedó PENDIENTE (ver limitaciones).
+- La configuración original de **vLLM embed + reranker** requiere una
+  validación en un equipo con CUDA. La comparación en CPU está en la sección 6.
 
-### Resultado de hoy con `FAKE_MODELS=true`
+### Resultado histórico con `FAKE_MODELS=true`
 
 (18 preguntas, pipeline-check):
 
@@ -375,13 +401,28 @@ columna de citas correctas**, que confirma que el pipeline cita las secciones
 reales devueltas por OpenSearch. Con modelos reales, las 3 preguntas de
 rechazo deberían pasar.
 
-> **PENDIENTE (Miguel):** re-correr con modelos reales y pegar la tabla
-> completa pregunta-por-pregunta leída de `data/eval_results.csv`:
-> `docker compose -f infra/docker-compose.yml --env-file .env exec api python /app/scripts/eval_answers.py --base http://api:8000`
+La demo con Ollama dejó el Hit@5 y un ejemplo de respuesta con citas.
+El CSV versionado abajo corresponde a la ejecución de Windows con modelos
+simulados. El [traspaso](HANDOFF.md) incluye los comandos para generar los
+dos CSV de respuestas con Ollama al ejecutar el stack con modelos reales.
 
-| Pregunta | Esperado | Respuesta | Correcta | Cita correcta |
-| -------- | -------- | --------- | -------- | ------------- |
-| PENDIENTE (Miguel) | ... | ... | ... | ... |
+### Validación local en Windows con Docker Engine en WSL (29-nov-2026)
+
+Docling procesó el PDF en CPU y OpenSearch indexó 513 fragmentos.
+Pasaron las consultas de chat y pregunta única, el acceso autenticado a
+`/admin/stats` y los cinco healthchecks de Docker. Los cinco contenedores
+usaron en conjunto aproximadamente 1.25 GiB de memoria después de la evaluación.
+
+| Recuperación con `FAKE_MODELS=true` | Hit@5 | MRR@5 |
+| ---------------------------------- | ----: | ----: |
+| BM25                               | 42.86 % | 0.239 |
+| Vectores simulados                 | 14.29 % | 0.039 |
+| Híbrida (RRF)                      | 25.00 % | 0.150 |
+
+Las 28 consultas end-to-end terminaron sin errores HTTP. Se obtuvieron 6
+citas coincidentes (21.43 %) y 0 de 3 rechazos esperados. Estos resultados
+validan la ejecución local con modelos simulados.
+Ver [resultados por pregunta](data/eval_results_fake_windows.csv).
 
 ---
 
@@ -457,8 +498,16 @@ El caché divide la latencia por ~9×. Esta relación **se conserva con modelos
 reales**; lo que cambia es el "sin caché" (sube a cientos o miles de ms por
 la llamada al LLM).
 
-> **PENDIENTE (Miguel):** re-correr con modelos reales y mayor N:
-> `docker compose -f infra/docker-compose.yml --env-file .env exec api python /app/scripts/bench_cache.py --n 10 --base http://api:8000 --redis redis://redis:6379/0`
+La latencia histórica de 78 s corresponde a la consulta sobre LOMAR
+en Ollama. La comparación de caché disponible corresponde a las corridas
+simuladas de esta sección.
+
+**Medición en Windows/WSL con `FAKE_MODELS=true` (29-nov-2026, 10 preguntas):**
+
+| Escenario | Promedio (ms) | p95 (ms) |
+| --------- | ------------: | -------: |
+| Sin caché | 135.4 | 492.1 |
+| Con caché | 11.2 | 22.0 |
 
 ---
 
@@ -531,7 +580,7 @@ Build: `cd frontend && npm install && npm run build`. Dev server: `npm run dev`
 
 ### Requisitos
 
-- Docker Desktop 27+.
+- Docker Desktop con Compose 2.30 o superior.
 - `make` (viene con Xcode CLT en macOS).
 - Node 20 **solo si** vas a correr el frontend fuera de Docker.
 - Python 3.12 **solo si** vas a correr scripts fuera de Docker.
@@ -584,50 +633,35 @@ Para levantar la UI (no la mete `make smoke`):
 make up
 ```
 
-### Modelos reales (Mac de Miguel)
+### Modelos reales en CPU (Windows con WSL 2)
 
-En orden:
+En Ubuntu con Docker Engine en ejecución, instala `zstd` si todavía no está
+disponible. Desde la raíz del repositorio, prepara Ollama y levanta el stack:
 
 ```bash
-git pull
-cp .env.example .env
-make smoke                     # confirma que todo arranca con FAKE_MODELS=true
-
-# 1. Descargar modelos a volumen compartido hfcache
-export HUGGING_FACE_HUB_TOKEN=hf_xxx
-docker compose -f infra/docker-compose.yml run --rm --entrypoint "" \
-    vllm-embed  python /app/scripts/download_models.py embed
-docker compose -f infra/docker-compose.yml run --rm --entrypoint "" \
-    vllm-rerank python /app/scripts/download_models.py rerank
-docker compose -f infra/docker-compose.yml run --rm --entrypoint "" \
-    vllm-vlm    python /app/scripts/download_models.py vlm
-
-# 2. Ollama nativo
-brew install ollama
-brew services start ollama
-ollama pull nemotron-3-nano:4b
-
-# 3. vLLM embeddings + reranker (NO verificado en macOS sin GPU NVIDIA)
-docker compose -f infra/docker-compose.yml --profile models up -d vllm-embed vllm-rerank
-
-# 4. Ingesta real
-make up
-docker compose -f infra/docker-compose.yml exec api python -m retrieval.ingest chunks
-docker compose -f infra/docker-compose.yml --profile ingest up -d vllm-vlm
-docker compose -f infra/docker-compose.yml exec api python -m retrieval.ingest figures
-docker compose -f infra/docker-compose.yml --profile ingest down
-
-# 5. Pasar a modelos reales
-sed -i '' 's/^FAKE_MODELS=true/FAKE_MODELS=false/' .env
-docker compose -f infra/docker-compose.yml restart api
-docker compose -f infra/docker-compose.yml exec api python -m retrieval.ingest embeddings
-docker compose -f infra/docker-compose.yml exec api python -m retrieval.ingest load
-
-# 6. Evaluar
-docker compose -f infra/docker-compose.yml exec api python /app/scripts/eval_retrieval.py -k 5
-docker compose -f infra/docker-compose.yml exec api python /app/scripts/eval_answers.py \
-    --base http://api:8000
+cp -n .env.example .env
+bash scripts/start_ollama_wsl_cpu.sh
+make up-cpu
 ```
+
+Este perfil usa `vLLM 0.19.1` para generar los embeddings del índice cuando
+todavía no existe y Ollama con `qwen3:1.7b` para generar respuestas. Con un
+índice listo, el API sirve consultas nuevas con un proceso de Transformers
+que usa los mismos pesos E5 y mean pooling. Esa configuración reduce la
+memoria simultánea. El archivo `.env` se conserva y el índice de CPU
+`paper_chunks_cpu` es independiente del índice simulado.
+
+Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
+La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en
+Redis el contexto de las 28 preguntas. La segunda apaga vLLM, reutiliza ese
+contexto y genera las respuestas con Ollama. Se registra el contexto recuperado
+y las respuestas. La ventana de caché de retrieval es de una hora.
+
+### Modelos reales con CUDA
+
+Consulta [el procedimiento de ingesta y evaluación](HANDOFF.md) para usar los
+perfiles CUDA con los modelos NVIDIA y Qwen-VL originales. La sección 15
+recoge cómo se sirvieron los modelos en la demo anterior desde la Mac.
 
 ---
 
@@ -648,7 +682,7 @@ Un solo `docker-compose.yml` con 4 perfiles:
 - `redis`: `redis-cli ping` cada 5 s.
 - `opensearch`: `curl /_cluster/health` espera `green|yellow` cada 10 s.
 - `api`: `curl -sf http://localhost:8000/healthz`, cada 10 s con `start_period=15s`.
-- `frontend`: `wget -qO- http://localhost:5173/`, cada 10 s con `start_period=15s`.
+- `frontend`: `wget -qO- http://127.0.0.1:5173/`, cada 10 s con `start_period=15s`.
 
 **Volúmenes persistentes**: `pgdata`, `osdata`, `hfcache`, `datavol`
 (el último guarda `chunks.jsonl`, `embeddings.jsonl`, `figures/`).
@@ -692,16 +726,15 @@ justificada: Docker Desktop en macOS no expone Metal.
 5. **Apagar el túnel**:
 
    ```bash
-   docker compose -f infra/docker-compose.yml --env-file .env --profile tunnel down
+   docker compose -f infra/docker-compose.yml --env-file .env --profile tunnel stop ngrok
    ```
 
-**Antes de la demo:** cambia `ADMIN_TOKEN` por uno fuerte y reinicia el api:
+**Antes de la demo:** cambia `ADMIN_TOKEN` por uno fuerte y recrea el API:
 
 ```bash
 NEW=$(openssl rand -hex 32)
 sed -i '' "s|^ADMIN_TOKEN=.*|ADMIN_TOKEN=$NEW|" .env
-docker compose -f infra/docker-compose.yml --env-file .env restart api
-echo "nuevo ADMIN_TOKEN: $NEW"
+docker compose -f infra/docker-compose.yml --env-file .env up -d --wait --force-recreate api
 ```
 
 No publiques la URL de ngrok antes de tiempo — `/admin` queda expuesto
@@ -713,8 +746,8 @@ No publiques la URL de ngrok antes de tiempo — `/admin` queda expuesto
 
 | Feature                              | Dónde                                                                   | Evidencia                                         |
 | ------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------- |
-| Reranking (Nemotron-Rerank 1B)       | `retrieval/retrieval/retrieve.py`, bandera `USE_RERANKER`               | PENDIENTE: tabla de la sección 6 con rerank on/off. |
-| VLM para figuras y tablas            | `retrieval/retrieval/clients.py::VLMClient` + `ingest.py stage_figures` | PENDIENTE: 1 chunk tipo `figure` con descripción real en la sección 5. |
+| Reranking | `retrieval/retrieval/retrieve.py`, bandera `USE_RERANKER` | Sección 6. Comparación con y sin reranking en CPU. |
+| VLM para figuras | `retrieval/retrieval/clients.py::VLMClient` + `ingest.py stage_figures` | Figura 4 extraída y descrita en CPU (sección 5). |
 | Streaming de respuestas              | No implementado (Pydantic AI 0.4.11 soporta `run_stream`).              | TODO opcional si sobra tiempo.                    |
 | LLM-as-judge para evaluación         | No implementado.                                                        | TODO opcional.                                    |
 
@@ -724,8 +757,7 @@ No publiques la URL de ngrok antes de tiempo — `/admin` queda expuesto
 
 ### Sustitución de vLLM en la demo: justificación
 
-**Qué pasó.** En la demo del 25-nov, 3 de los 4 modelos que la arquitectura
-asigna a vLLM se sirvieron desde otros motores:
+**Qué pasó.** En la demo del 25-nov, los tres modelos previstos para vLLM se ejecutaron con los cambios de esta tabla:
 
 | Modelo                    | Servidor planeado | Servidor en demo | Por qué el cambio                                                                 |
 | ------------------------- | ----------------- | ---------------- | --------------------------------------------------------------------------------- |
@@ -736,13 +768,11 @@ asigna a vLLM se sirvieron desde otros motores:
 
 **Por qué consideramos que la sustitución es aceptable:**
 
-1. **vLLM está integrado al 100 % en el repo.** Está en `infra/docker-compose.yml`
-   (perfiles `models` e `ingest`), con los comandos y flags exactos que piden las
-   model cards (`--trust-remote-code`, `--task embed`/`score`, versión de imagen
-   `v0.11.0`, `--max-model-len 8192` para el VLM, puertos y volumen `hfcache`
-   compartido). `scripts/download_models.py` llena el volumen. **El componente
-   obligatorio existe como código y como configuración; lo único que no se
-   ejecutó es el proceso.**
+1. **vLLM está configurado en el repositorio.** Los perfiles `models` e
+   `ingest` solicitan GPU a Docker y comparten una caché de Hugging Face.
+   Embeddings y reranking usan vLLM 0.25.0. El reranker carga la plantilla
+   recomendada por NVIDIA. Queda por verificar el arranque de estos perfiles
+   y la calidad del reranking con una GPU compatible.
 
 2. **El contrato con el resto del sistema es la API OpenAI-compat**, no vLLM.
    El cliente en `retrieval/retrieval/clients.py` hace POST plano a
@@ -763,9 +793,9 @@ asigna a vLLM se sirvieron desde otros motores:
    directo con la misma API.** La bandera `USE_RERANKER` existe justamente
    para apagarlo sin cambiar el flujo de `retrieve()`.
 
-**Qué aceptamos del impacto:** Hit@5 medido fue 85.71 % con búsqueda híbrida
-sin rerank; es alto para un corpus de 446 chunks, pero con rerank activo
-probablemente subiría. Esta es la deuda técnica que queda.
+En la Mac, la búsqueda híbrida sin reranker obtuvo 85.71 % de Hit@5.
+En Windows se midió el efecto de activar reranking con otros modelos.
+La sección 6 indica qué modelos y corpus se usaron en cada corrida.
 
 **Trabajo futuro (vLLM):**
 - Probar vLLM en una máquina Linux con GPU NVIDIA o en Colab con T4/A100,

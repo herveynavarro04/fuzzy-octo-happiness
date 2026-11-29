@@ -94,9 +94,12 @@ CONFIGS: dict[str, Callable[[str, int], list[dict]]] = {
 
 
 def eval_file(path: Path, k: int) -> dict[str, tuple[float, float, int]]:
-    rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     out: dict[str, tuple[float, float, int]] = {}
+    settings = get_settings()
     for name, fn in CONFIGS.items():
+        if fn is _hybrid_rerank_ordered and (settings.fake_models or not settings.use_reranker):
+            continue
         hits = 0
         mrr_sum = 0.0
         for q in rows:

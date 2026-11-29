@@ -10,12 +10,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
 
 from contracts import Answer, AskRequest, AskResponse, Citation
 from retrieval.settings import get_settings
 
 from backend import cache, db
-from backend.agent import Deps, build_agent
+from backend.agent import Deps, build_agent, build_prefetched_agent, run_prefetched, use_prefetched_context
 
 log = logging.getLogger("backend")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s | %(message)s")
@@ -25,7 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 async def lifespan(app: FastAPI):
     await db.startup()
     await cache.startup()
-    app.state.agent = build_agent()
+    app.state.agent = build_prefetched_agent() if use_prefetched_context() else build_agent()
     yield
     await cache.shutdown()
     await db.shutdown()
@@ -83,19 +84,24 @@ async def ask(req: AskRequest, request: Request) -> AskResponse:
             cache_hit = False
             deps = Deps(last_chunks=[])
             agent = request.app.state.agent
-            t_ret = time.perf_counter()
-            result = await asyncio.to_thread(
-                agent.run_sync, req.question, deps=deps
-            )
-            retrieval_ms = int((time.perf_counter() - t_ret) * 1000)
-            answer_obj = result.output
+            history = await cache.read_history(str(conv_id)) if req.session_id and conv_id else []
+            if use_prefetched_context():
+                answer_obj, usage = await asyncio.to_thread(run_prefetched, agent, req.question, deps, history)
+            else:
+                messages = [
+                    ModelRequest(parts=[UserPromptPart(content=message["content"])])
+                    if message["role"] == "user"
+                    else ModelResponse(parts=[TextPart(content=message["content"])])
+                    for message in history
+                ]
+                result = await asyncio.to_thread(
+                    agent.run_sync, req.question, deps=deps, message_history=messages
+                )
+                answer_obj, usage = result.output, result.usage()
+            retrieval_ms = deps.retrieval_ms
             retrieved_ids = [c.id for c in deps.last_chunks]
-            try:
-                u = result.usage()
-                input_tokens  = int(u.request_tokens or 0)
-                output_tokens = int(u.response_tokens or 0)
-            except Exception:
-                input_tokens, output_tokens = 0, 0
+            input_tokens = int(usage.request_tokens or 0)
+            output_tokens = int(usage.response_tokens or 0)
 
         if req.mode == "chat" and conv_id is not None:
             await db.append_message(conv_id, "user", req.question)
@@ -133,7 +139,7 @@ async def ask(req: AskRequest, request: Request) -> AskResponse:
     )
 
     if error_text:
-        raise HTTPException(status_code=500, detail=error_text)
+        raise HTTPException(status_code=500, detail="No se pudo completar la consulta.")
 
     return AskResponse(
         answer=answer_obj,
