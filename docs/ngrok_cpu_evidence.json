@@ -12,5 +12,17 @@
     "cache_hit": true,
     "citation_count": 2,
     "manual_check": "incorrect article title"
+  },
+  "admin_tunnel_with_token": {
+    "stats": 200,
+    "runs": 200
+  },
+  "public_in3_answer": {
+    "status": 200,
+    "cache_hit": true,
+    "pages": [
+      37,
+      39
+    ]
   }
 }

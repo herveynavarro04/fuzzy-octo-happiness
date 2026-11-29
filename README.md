@@ -418,8 +418,17 @@ resultados de las 28 preguntas antes de apagar vLLM.
   ejemplos, el modelo identificó técnicas de prompting descritas en la
   introducción y se equivocó en el año de publicación.
 
-El modelo de 0.6B se ofrece como opción de demostración más liviana.
-El [traspaso](HANDOFF.md) conserva el procedimiento para repetir la evaluación.
+La demo en Windows usa Ollama 0.11.11 con Qwen3 0.6B para ajustarse a la RAM
+disponible. La evaluación cubrió las 28 preguntas con 27 respuestas HTTP 200
+y un error de formato JSON del modelo. De las 25 preguntas respondibles,
+9 recibieron citas y 6 tuvieron al menos una cita en la sección o página
+esperada. El modelo rechazó correctamente 2 de las 3 preguntas fuera del
+artículo. Las respuestas HTTP 200 tardaron 28.9 s en promedio.
+En la revisión manual, identificó la capacidad de IN3 de hacer preguntas
+aclaratorias y atribuyó un título incorrecto al artículo.
+
+- [Resultados de Qwen3 0.6B por pregunta](data/eval_results_real_cpu.csv).
+- [Procedimiento para repetir la evaluación](HANDOFF.md).
 
 ### Validación local en Windows con Docker Engine en WSL (29-nov-2026)
 
