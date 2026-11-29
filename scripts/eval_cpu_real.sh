@@ -5,8 +5,10 @@ set -euo pipefail
 # running on the host with qwen3:0.6b (or the model set in CPU_LLM_MODEL).
 compose=(docker compose -f infra/docker-compose.yml --env-file .env)
 "${compose[@]}" up -d --no-build --wait api
-"${compose[@]}" exec -T -e CPU_LLM_MODEL="${CPU_LLM_MODEL:-qwen3:0.6b}" api sh -se <<'CONTAINER'
+evaluation_status=0
+"${compose[@]}" exec -T -e CPU_LLM_MODEL="${CPU_LLM_MODEL:-qwen3:0.6b}" api sh -se <<'CONTAINER' || evaluation_status=$?
 . /app/scripts/cpu_env.sh
+rm -f /app/data/eval_results_real_cpu.csv /app/data/vllm_cpu_evidence.json
 test -s /app/data/chunks.jsonl
 curl -fsS --max-time 10 "$OLLAMA_URL/api/version"
 
@@ -46,5 +48,13 @@ wait_for_http http://127.0.0.1:8004/healthz /tmp/ollama-eval-api.log
 python /app/scripts/eval_answers.py --input /app/data/eval_questions.jsonl \
     --base http://127.0.0.1:8004 --out /app/data/eval_results_real_cpu.csv
 CONTAINER
-"${compose[@]}" cp api:/app/data/vllm_cpu_evidence.json docs/vllm_cpu_evidence.json
-"${compose[@]}" cp api:/app/data/eval_results_real_cpu.csv data/eval_results_real_cpu.csv
+
+for destination in docs/vllm_cpu_evidence.json data/eval_results_real_cpu.csv; do
+    if "${compose[@]}" exec -T api cat "/app/data/${destination##*/}" >"$destination.tmp"; then
+        mv "$destination.tmp" "$destination"
+    else
+        rm -f "$destination.tmp"
+        evaluation_status=1
+    fi
+done
+exit "$evaluation_status"

@@ -6,5 +6,11 @@
     "fake_models": false
   },
   "admin_without_token": 401,
-  "admin_local_with_token": 200
+  "admin_local_with_token": 200,
+  "public_answer": {
+    "status": 200,
+    "cache_hit": true,
+    "citation_count": 2,
+    "manual_check": "incorrect article title"
+  }
 }
