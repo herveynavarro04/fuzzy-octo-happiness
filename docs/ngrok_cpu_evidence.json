@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-29T13:13:02.8025148-06:00",
+  "frontend": 200,
+  "health": {
+    "ok": true,
+    "fake_models": false
+  },
+  "admin_without_token": 401,
+  "admin_local_with_token": 200
+}

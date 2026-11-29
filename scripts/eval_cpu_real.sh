@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # Run from the repository root after ingesting the article. Ollama must be
-# running on the host with qwen3:1.7b (or the model set in CPU_LLM_MODEL).
+# running on the host with qwen3:0.6b (or the model set in CPU_LLM_MODEL).
 compose=(docker compose -f infra/docker-compose.yml --env-file .env)
 "${compose[@]}" up -d --no-build --wait api
-"${compose[@]}" exec -T -e CPU_LLM_MODEL="${CPU_LLM_MODEL:-qwen3:1.7b}" api sh -se <<'CONTAINER'
+"${compose[@]}" exec -T -e CPU_LLM_MODEL="${CPU_LLM_MODEL:-qwen3:0.6b}" api sh -se <<'CONTAINER'
 . /app/scripts/cpu_env.sh
 test -s /app/data/chunks.jsonl
 curl -fsS --max-time 10 "$OLLAMA_URL/api/version"

@@ -67,14 +67,19 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
     )
 
 
-def retrieve(query: str, k: int = 5) -> list[Chunk]:
+def retrieval_cache_key(query: str, k: int) -> str:
     s = get_settings()
 
     config = json.dumps([
         s.fake_models, s.embed_model, s.embed_url, s.embed_max_tokens, s.opensearch_index,
         s.use_reranker, s.rerank_model, s.rerank_url,
     ], separators=(",", ":"))
-    cache_key = f"retrieve:{config}:{k}:{query}"
+    return f"retrieve:{config}:{k}:{query}"
+
+
+def retrieve(query: str, k: int = 5) -> list[Chunk]:
+    s = get_settings()
+    cache_key = retrieval_cache_key(query, k)
     r = _redis()
     try:
         cached = r.get(cache_key)

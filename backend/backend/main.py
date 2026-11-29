@@ -1,7 +1,6 @@
 """FastAPI entrypoint. POST /ask, GET /admin/stats, GET /admin/runs."""
 from __future__ import annotations
 
-import asyncio
 import logging
 import os
 import time
@@ -86,7 +85,7 @@ async def ask(req: AskRequest, request: Request) -> AskResponse:
             agent = request.app.state.agent
             history = await cache.read_history(str(conv_id)) if req.session_id and conv_id else []
             if use_prefetched_context():
-                answer_obj, usage = await asyncio.to_thread(run_prefetched, agent, req.question, deps, history)
+                answer_obj, usage = await run_prefetched(agent, req.question, deps, history)
             else:
                 messages = [
                     ModelRequest(parts=[UserPromptPart(content=message["content"])])
@@ -94,9 +93,7 @@ async def ask(req: AskRequest, request: Request) -> AskResponse:
                     else ModelResponse(parts=[TextPart(content=message["content"])])
                     for message in history
                 ]
-                result = await asyncio.to_thread(
-                    agent.run_sync, req.question, deps=deps, message_history=messages
-                )
+                result = await agent.run(req.question, deps=deps, message_history=messages)
                 answer_obj, usage = result.output, result.usage()
             retrieval_ms = deps.retrieval_ms
             retrieved_ids = [c.id for c in deps.last_chunks]

@@ -1,12 +1,41 @@
 """Populate the retrieval cache with vLLM before starting Ollama on low-RAM PCs."""
 import json
+import sys
 from pathlib import Path
 
 import httpx
+import redis
+from opensearchpy import OpenSearch
 
 from retrieval.clients import EmbeddingsClient
-from retrieval.retrieve import retrieve
+from retrieval.retrieve import retrieval_cache_key, retrieve
 from retrieval.settings import get_settings
+
+EVIDENCE_PATH = Path("/app/data/vllm_cpu_evidence.json")
+
+
+def restore() -> None:
+    settings = get_settings()
+    evidence = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+    if settings.fake_models or (
+        evidence["model"], evidence["dimensions"], evidence["index"]
+    ) != (settings.embed_model, settings.embed_dim, settings.opensearch_index):
+        raise RuntimeError("The evidence does not match this retrieval configuration.")
+    with OpenSearch(hosts=[settings.opensearch_url], timeout=30) as index:
+        questions = evidence["questions"]
+        ids = {c["id"] for question in questions for c in question["citations"]}
+        docs = index.mget(index=settings.opensearch_index, body={
+            "docs": [{"_id": id_, "_source": ["text"]} for id_ in sorted(ids)],
+        })["docs"]
+        passages = {d["_id"]: d["_source"]["text"] for d in docs if d["found"]}
+    if set(passages) != ids:
+        raise RuntimeError("The index has changed. Run vLLM retrieval again.")
+    with redis.Redis.from_url(settings.redis_url) as cache, cache.pipeline() as pipe:
+        for question in questions:
+            chunks = [c | {"text": passages[c["id"]]} for c in question["citations"]]
+            pipe.setex(retrieval_cache_key(question["question"], 5), 3600, json.dumps(chunks))
+        pipe.execute()
+    print(f"Restored {len(questions)} vLLM retrieval results.")
 
 
 def main() -> None:
@@ -36,10 +65,13 @@ def main() -> None:
         "model": settings.embed_model, "dimensions": len(vector),
         "index": settings.opensearch_index, "questions": results,
     }
-    Path("/app/data/vllm_cpu_evidence.json").write_text(
+    EVIDENCE_PATH.write_text(
         json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--restore"]:
+        restore()
+    else:
+        main()

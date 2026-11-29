@@ -12,7 +12,7 @@ fi
 export HF_HOME=${HF_HOME:-/app/data/hf_cpu}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}
 export VLLM_CPU_KVCACHE_SPACE=${VLLM_CPU_KVCACHE_SPACE:-1}
-exec "$venv/bin/vllm" serve intfloat/multilingual-e5-small \
+exec "$venv/bin/python" "$venv/bin/vllm" serve intfloat/multilingual-e5-small \
     --served-model-name intfloat/multilingual-e5-small --runner pooling \
     --pooler-config '{"seq_pooling_type":"MEAN"}' --dtype float32 \
     --max-model-len 512 --max-num-seqs 2 --max-num-batched-tokens 512 \

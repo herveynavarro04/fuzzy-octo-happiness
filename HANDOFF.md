@@ -92,7 +92,8 @@ e ingiere el PDF. El script guarda los pesos en el volumen de datos y crea
 - En la Mac, usa `system_profiler SPHardwareDataType` para identificar el chip
   y `docker stats --no-stream` para medir los contenedores durante la demo.
 - Para publicar la demo, configura un `ADMIN_TOKEN` fuerte, un authtoken vigente
-  y recrea el API. Ejecuta `dc --profile tunnel up -d ngrok` y verifica el
+  y recrea el API. Con el stack ya sano, ejecuta
+  `dc --profile tunnel up -d --no-deps ngrok` y verifica el
   enlace en `http://localhost:4040`. Para cerrar, usa
   `dc --profile tunnel stop ngrok`.
 

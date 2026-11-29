@@ -47,8 +47,12 @@ fi
 
 # The same E5 weights and mean pooling keep queries in the indexed vector space.
 # Free the vLLM engine's memory before serving live answers with Ollama.
-CPU_RETRIEVAL_THREADS=2 CPU_RETRIEVAL_RERANK=false CPU_RETRIEVAL_PORT=8002 \
-    python /app/scripts/serve_cpu_retrieval.py &
+if [[ "${CPU_EMBED_SERVER:-transformers}" == vllm ]]; then
+    sh /app/scripts/serve_vllm_cpu.sh &
+else
+    CPU_RETRIEVAL_THREADS=2 CPU_RETRIEVAL_RERANK=false CPU_RETRIEVAL_PORT=8002 \
+        python /app/scripts/serve_cpu_retrieval.py &
+fi
 embed_pid=$!
 wait_for_embeddings
 uvicorn backend.main:app --host 0.0.0.0 --port 8000 &

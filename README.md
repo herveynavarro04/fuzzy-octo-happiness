@@ -402,9 +402,24 @@ reales devueltas por OpenSearch. Con modelos reales, las 3 preguntas de
 rechazo deberían pasar.
 
 La demo con Ollama dejó el Hit@5 y un ejemplo de respuesta con citas.
-El CSV versionado abajo corresponde a la ejecución de Windows con modelos
-simulados. El [traspaso](HANDOFF.md) incluye los comandos para generar los
-dos CSV de respuestas con Ollama al ejecutar el stack con modelos reales.
+En Windows se realizó además una evaluación real por fases en el Ryzen 3
+4300U. vLLM 0.19.1 sirvió E5 en CPU y produjo embeddings de 384 componentes.
+El vector de un pasaje largo coincidió con su vector indexado previamente
+con Transformers (similitud coseno > 0.99999). OpenSearch recuperó los
+resultados de las 28 preguntas antes de apagar vLLM.
+
+- [Recuperación real de las 28 preguntas](docs/vllm_cpu_evidence.json).
+- [Evaluación de Ollama con Qwen3 1.7B](data/eval_results_qwen17_pilot.csv).
+  Se probaron 20 preguntas. Hubo 16 respuestas HTTP 200, 4 errores de
+  ejecución, 9 citas coincidentes y 1 rechazo correcto de 3 preguntas fuera
+  del artículo. El promedio de las respuestas HTTP 200 fue de 46.7 s.
+  Dos de los errores fueron por tiempo de espera.
+- Las métricas automáticas comparan sección o página. En la revisión de
+  ejemplos, el modelo identificó técnicas de prompting descritas en la
+  introducción y se equivocó en el año de publicación.
+
+El modelo de 0.6B se ofrece como opción de demostración más liviana.
+El [traspaso](HANDOFF.md) conserva el procedimiento para repetir la evaluación.
 
 ### Validación local en Windows con Docker Engine en WSL (29-nov-2026)
 
@@ -635,8 +650,8 @@ make up
 
 ### Modelos reales en CPU (Windows con WSL 2)
 
-En Ubuntu con Docker Engine en ejecución, instala `zstd` si todavía no está
-disponible. Desde la raíz del repositorio, prepara Ollama y levanta el stack:
+En Ubuntu con Docker Engine en ejecución, prepara Ollama y levanta el stack
+desde la raíz del repositorio:
 
 ```bash
 cp -n .env.example .env
@@ -645,11 +660,13 @@ make up-cpu
 ```
 
 Este perfil usa `vLLM 0.19.1` para generar los embeddings del índice cuando
-todavía no existe y Ollama con `qwen3:1.7b` para generar respuestas. Con un
+todavía no existe y Ollama con `qwen3:0.6b` para generar respuestas. Con un
 índice listo, el API sirve consultas nuevas con un proceso de Transformers
 que usa los mismos pesos E5 y mean pooling. Esa configuración reduce la
 memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 `paper_chunks_cpu` es independiente del índice simulado.
+Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
+activo para las consultas nuevas.
 
 Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
 La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en
@@ -703,13 +720,13 @@ justificada: Docker Desktop en macOS no expone Metal.
 2. **Levantar el stack principal** (si no está arriba):
 
    ```bash
-   make up
+   make up-cpu
    ```
 
 3. **Levantar el túnel**:
 
    ```bash
-   docker compose -f infra/docker-compose.yml --env-file .env --profile tunnel up -d ngrok
+   docker compose -f infra/docker-compose.yml --env-file .env --profile tunnel up -d --no-deps ngrok
    ```
 
 4. **Ver la URL pública en el dashboard local de ngrok**:
@@ -722,6 +739,10 @@ justificada: Docker Desktop en macOS no expone Metal.
    Pégala en cualquier navegador: carga el chat, `/single` y `/admin`.
 
    ![Dashboard local de ngrok con el túnel activo](docs/ngrok_evidencia.png)
+
+   La [verificación del túnel en Windows](docs/ngrok_cpu_evidence.json)
+   registra HTTP 200 en React y en el API con modelos reales. El acceso
+   público a las estadísticas sin token recibió HTTP 401.
 
 5. **Apagar el túnel**:
 
