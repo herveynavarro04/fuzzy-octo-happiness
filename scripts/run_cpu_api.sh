@@ -2,6 +2,7 @@
 set -eu
 
 . /app/scripts/cpu_env.sh
+export CPU_LIVE_DEMO=true
 export HF_HOME=/app/data/hf_cpu TOKENIZERS_PARALLELISM=false
 curl -fsS --max-time 10 "$OLLAMA_URL/api/version"
 

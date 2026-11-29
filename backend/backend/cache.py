@@ -67,6 +67,7 @@ def _answer_key(question: str) -> str:
         settings.rerank_model,
         settings.rerank_url,
         os.environ.get("OLLAMA_PREFETCH", ""),
+        os.environ.get("CPU_LIVE_DEMO", ""),
     ], separators=(",", ":"))
     return f"answer:single:{config}:{question.strip().lower()}"
 

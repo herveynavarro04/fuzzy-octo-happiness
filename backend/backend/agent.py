@@ -14,13 +14,16 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
+from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.messages import (
     ModelMessage,
@@ -36,7 +39,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import Usage
 
 from contracts import Answer, Chunk, Citation
-from retrieval.retrieve import retrieve
+from retrieval.retrieve import article_abstract, retrieve
 from retrieval.settings import get_settings
 
 log = logging.getLogger("agent")
@@ -97,6 +100,7 @@ def use_prefetched_context() -> bool:
 
 async def _ollama_grounded(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
     settings = get_settings()
+    live = os.getenv("CPU_LIVE_DEMO") == "true"
     chat = []
     for message in messages:
         if not isinstance(message, ModelRequest):
@@ -113,7 +117,8 @@ async def _ollama_grounded(messages: list[ModelMessage], info: AgentInfo) -> Mod
             "format": GroundedOutput.model_json_schema(),
             "stream": False,
             "think": False,
-            "options": {"temperature": 0, "num_predict": 120},
+            "keep_alive": "15m" if live else "5m",
+            "options": {"temperature": 0, "num_predict": 80 if live else 120},
         })
         response.raise_for_status()
     body = response.json()
@@ -145,19 +150,68 @@ async def run_prefetched(
     agent: Agent[None, GroundedOutput], question: str, deps: Deps, history: list[dict],
 ):
     prior = history[-2:]
+    live = os.getenv("CPU_LIVE_DEMO") == "true"
+    if live:
+        normalized = unicodedata.normalize("NFKD", question.casefold())
+        words = re.findall(r"[a-z0-9]+", "".join(c for c in normalized if not unicodedata.combining(c)))
+        phrase = " ".join(words)
+        if phrase in {"hola", "hola que tal", "buenos dias", "buenas tardes", "buenas noches"}:
+            return Answer(
+                answer="¡Hola! Pregúntame por el artículo, por ejemplo: ¿De qué trata?",
+                found_in_paper=False,
+            ), Usage()
+        if re.fullmatch(r"(?:de que trata|de que habla|cual es el tema de)(?: (?:el )?(?:articulo|paper|estudio))?", phrase):
+            start = time.perf_counter()
+            try:
+                abstract = await asyncio.to_thread(article_abstract)
+            except Exception:
+                log.warning("Could not retrieve the article abstract", exc_info=True)
+                abstract = None
+            if abstract:
+                deps.last_chunks = [abstract]
+                deps.retrieval_ms = int((time.perf_counter() - start) * 1000)
+                if "LLMs as autonomous agents and tool users" in abstract.text:
+                    summary = (
+                        "El artículo revisa cómo se usan los modelos de lenguaje (LLM) como agentes autónomos. "
+                        "Compara sistemas con un agente y con varios, explica cómo se integran herramientas "
+                        "externas y analiza el razonamiento, la planificación y la memoria. También revisa "
+                        "métodos de evaluación y 68 conjuntos de datos públicos."
+                    )
+                else:
+                    summary = "Fragmento del resumen: " + abstract.text[:500].strip()
+                return Answer(answer=summary, citations=[_citation(abstract)]), Usage()
     query = question
-    if prior and prior[0]["role"] == "user" and len(question.split()) <= 8:
+    if prior and prior[0]["role"] == "user" and len(prior[0]["content"].split()) > 2 and len(question.split()) <= 8:
         query = f"{prior[0]['content']} {question}"
-    chunks = await asyncio.to_thread(_search, deps, query)
+    k = 3 if live else 5
+    if live:
+        chunks = await asyncio.wait_for(asyncio.to_thread(_search, deps, query, k), timeout=8)
+    else:
+        chunks = await asyncio.to_thread(_search, deps, query, k)
     prompt = json.dumps({
         "pregunta": question,
         "historial": prior,
         "pasajes": [
-            {"n": index, "sección": chunk.section, "texto": chunk.text[:900]}
+            {"n": index, "sección": chunk.section, "texto": chunk.text[:500 if live else 900]}
             for index, chunk in enumerate(chunks, 1)
         ],
     }, ensure_ascii=False)
-    result = await agent.run(prompt)
+    try:
+        result = await asyncio.wait_for(agent.run(prompt), timeout=20) if live else await agent.run(prompt)
+    except (TimeoutError, httpx.HTTPError, UnexpectedModelBehavior):
+        if not live:
+            raise
+        log.warning("Live CPU model did not produce a valid answer within its budget", exc_info=True)
+        if not chunks:
+            return _no_evidence(), Usage()
+        best = chunks[0]
+        excerpt = " ".join(best.text.split())
+        if len(excerpt) > 360:
+            excerpt = excerpt[:360].rsplit(" ", 1)[0] + "…"
+        return Answer(
+            answer="Ollama no completó la respuesta a tiempo. Este es el pasaje más cercano que encontré: " + excerpt,
+            citations=[_citation(best)],
+        ), Usage()
     output = result.output
     citations = [
         _citation(chunks[index - 1])

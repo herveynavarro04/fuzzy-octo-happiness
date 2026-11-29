@@ -677,6 +677,13 @@ memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
 activo para las consultas nuevas.
 
+En la demo CPU, el saludo y la pregunta general sobre el tema del artículo
+tienen una ruta breve. La respuesta general se vincula al resumen indexado.
+Las demás preguntas usan recuperación híbrida y dan a Ollama hasta 20 s
+para generar. Si el modelo tarda más o devuelve un formato inválido, la
+interfaz identifica el pasaje recuperado como evidencia para consultar.
+Ollama conserva el modelo caliente hasta 15 minutos de inactividad.
+
 Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
 La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en
 Redis el contexto de las 28 preguntas. La segunda apaga vLLM, reutiliza ese

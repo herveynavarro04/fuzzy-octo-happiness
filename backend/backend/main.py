@@ -106,7 +106,8 @@ async def ask(req: AskRequest, request: Request) -> AskResponse:
             await cache.push_history(str(conv_id), "user", req.question)
             await cache.push_history(str(conv_id), "assistant", answer_obj.answer)
 
-        if req.mode == "single" and not cache_hit:
+        generated_or_standard = output_tokens > 0 or os.getenv("CPU_LIVE_DEMO") != "true"
+        if req.mode == "single" and not cache_hit and generated_or_standard:
             await cache.put_cached_answer(req.question, {
                 "answer": answer_obj.model_dump(),
                 "retrieved_chunk_ids": retrieved_ids,

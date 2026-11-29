@@ -67,6 +67,19 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
     )
 
 
+def article_abstract() -> Chunk | None:
+    result = _os().search(index=get_settings().opensearch_index, body={
+        "size": 1,
+        "query": {"term": {"section": "Abstract"}},
+        "sort": [{"page": "asc"}],
+    }, request_timeout=5)
+    hits = result["hits"]["hits"]
+    if hits:
+        hit = hits[0]
+        return _hit_to_chunk(hit["_id"], hit["_source"], 0)
+    return None
+
+
 def retrieval_cache_key(query: str, k: int) -> str:
     s = get_settings()
 

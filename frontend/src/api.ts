@@ -18,7 +18,11 @@ export async function ask(
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ question, mode, session_id: sessionId }),
   });
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+  if (!r.ok) {
+    if (r.status === 429) throw new Error("Hay demasiadas solicitudes. Intenta en un minuto.");
+    if (r.status >= 500) throw new Error("El servidor no pudo responder. Intenta de nuevo.");
+    throw new Error(`No se pudo enviar la pregunta (HTTP ${r.status}).`);
+  }
   return r.json();
 }
 
