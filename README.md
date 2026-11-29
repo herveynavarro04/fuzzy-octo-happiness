@@ -679,7 +679,8 @@ activo para las consultas nuevas.
 
 En la demo CPU, el saludo y la pregunta general sobre el tema del artículo
 tienen una ruta breve. La respuesta general se vincula al resumen indexado.
-Las demás preguntas usan recuperación híbrida y dan a Ollama hasta 20 s
+Las demás preguntas buscan primero con recuperación híbrida y usan BM25
+si los embeddings tardan demasiado. Dan a Ollama hasta 20 s
 para generar. Si el modelo tarda más o devuelve un formato inválido, la
 interfaz identifica el pasaje recuperado como evidencia para consultar.
 Ollama conserva el modelo caliente hasta 15 minutos de inactividad.

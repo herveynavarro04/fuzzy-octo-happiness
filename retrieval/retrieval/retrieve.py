@@ -31,9 +31,11 @@ def _redis() -> redis.Redis:
     return redis.Redis.from_url(get_settings().redis_url, decode_responses=True)
 
 
-def _bm25(cli: OpenSearch, index: str, query: str, size: int) -> list[dict[str, Any]]:
+def _bm25(
+    cli: OpenSearch, index: str, query: str, size: int, *, timeout: int = 30,
+) -> list[dict[str, Any]]:
     body = {"size": size, "query": {"match": {"text": query}}}
-    res = cli.search(index=index, body=body)
+    res = cli.search(index=index, body=body, request_timeout=timeout)
     return res["hits"]["hits"]
 
 
@@ -78,6 +80,11 @@ def article_abstract() -> Chunk | None:
         hit = hits[0]
         return _hit_to_chunk(hit["_id"], hit["_source"], 0)
     return None
+
+
+def retrieve_lexical(query: str, k: int) -> list[Chunk]:
+    hits = _bm25(_os(), get_settings().opensearch_index, query, k, timeout=4)
+    return [_hit_to_chunk(hit["_id"], hit["_source"], hit["_score"]) for hit in hits]
 
 
 def retrieval_cache_key(query: str, k: int) -> str:

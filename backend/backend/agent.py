@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from opensearchpy.exceptions import OpenSearchException
 from pydantic import BaseModel
 from pydantic_ai import Agent, ModelRetry, RunContext
 from pydantic_ai.exceptions import UnexpectedModelBehavior
@@ -39,7 +40,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import Usage
 
 from contracts import Answer, Chunk, Citation
-from retrieval.retrieve import article_abstract, retrieve
+from retrieval.retrieve import article_abstract, retrieve, retrieve_lexical
 from retrieval.settings import get_settings
 
 log = logging.getLogger("agent")
@@ -183,9 +184,15 @@ async def run_prefetched(
     query = question
     if prior and prior[0]["role"] == "user" and len(prior[0]["content"].split()) > 2 and len(question.split()) <= 8:
         query = f"{prior[0]['content']} {question}"
-    k = 3 if live else 5
     if live:
-        chunks = await asyncio.wait_for(asyncio.to_thread(_search, deps, query, k), timeout=8)
+        start = time.perf_counter()
+        try:
+            chunks = (await asyncio.wait_for(asyncio.to_thread(retrieve, query), timeout=8))[:3]
+        except (TimeoutError, httpx.HTTPError, OpenSearchException):
+            log.warning("Hybrid search exceeded its budget or failed; using lexical search")
+            chunks = await asyncio.wait_for(asyncio.to_thread(retrieve_lexical, query, 3), timeout=5)
+        deps.last_chunks = chunks
+        deps.retrieval_ms = int((time.perf_counter() - start) * 1000)
     else:
         chunks = await asyncio.to_thread(_search, deps, query, k)
     prompt = json.dumps({
