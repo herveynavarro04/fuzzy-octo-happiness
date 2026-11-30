@@ -97,19 +97,21 @@ def retrieve_lexical(query: str, k: int) -> list[Chunk]:
     return [_hit_to_chunk(hit["_id"], hit["_source"], hit["_score"]) for hit in hits]
 
 
-def retrieval_cache_key(query: str, k: int) -> str:
+def retrieval_cache_key(query: str, k: int, lexical_query: str | None = None) -> str:
     s = get_settings()
 
     config = json.dumps([
         s.fake_models, s.embed_model, s.embed_url, s.embed_max_tokens, s.opensearch_index,
         s.use_reranker, s.rerank_model, s.rerank_url,
     ], separators=(",", ":"))
+    if lexical_query is not None:
+        return f"retrieve:expanded:{config}:{k}:{json.dumps([query, lexical_query])}"
     return f"retrieve:{config}:{k}:{query}"
 
 
-def retrieve(query: str, k: int = 5) -> list[Chunk]:
+def retrieve(query: str, k: int = 5, *, lexical_query: str | None = None) -> list[Chunk]:
     s = get_settings()
-    cache_key = retrieval_cache_key(query, k)
+    cache_key = retrieval_cache_key(query, k, lexical_query)
     r = _redis()
     try:
         cached = r.get(cache_key)
@@ -123,7 +125,7 @@ def retrieve(query: str, k: int = 5) -> list[Chunk]:
     qvec = emb.embed([query], mode="query")[0]
 
     cli = _os()
-    bm25_hits = _bm25(cli, s.opensearch_index, query, _POOL)
+    bm25_hits = _bm25(cli, s.opensearch_index, lexical_query or query, _POOL)
     knn_hits  = _knn(cli, s.opensearch_index, qvec, _POOL)
 
     fused = _rrf(bm25_hits, knn_hits)

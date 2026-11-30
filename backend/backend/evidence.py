@@ -30,6 +30,16 @@ _TERMS = {
     "propietarios": "proprietary", "publicacion": "publication",
     "razonamiento": "reasoning", "revision": "review", "seleccion": "selection",
     "tematico": "thematic", "tematica": "thematic", "unicos": "single",
+    "calificacion": "score", "filtro": "threshold", "maximo": "maximum",
+    "minimo": "minimum", "puntos": "score", "umbral": "threshold",
+    "desacuerdos": "disagreements", "evaluadores": "co-authors",
+    "resolvieron": "resolved", "publicaciones": "papers", "alemania": "germany",
+    "progreso": "progress", "tarea": "task", "tareas": "tasks",
+    "ignorar": "ignoring", "enganosa": "misleading", "informacion": "information",
+    "documentacion": "documentation", "breves": "brief", "claras": "clear",
+    "envia": "passes", "consecutivos": "sequence", "fundamentar": "ground",
+    "intervalo": "between", "anos": "years", "cuantas": "number", "cuantos": "number",
+    "estudios": "studies", "tabla": "table", "figura": "figure",
 }
 _STOP = set(
     "about article articulo puede pueden tiene tienen quien quienes explica describe "
@@ -48,21 +58,33 @@ def anchors(question: str) -> tuple[set[str], set[str]]:
     return terms, named - _GENERIC - {"llm", "api", "apis", "doi"}
 
 
+def lexical_query(question: str) -> str:
+    terms, named = anchors(question)
+    return " ".join(sorted(terms | named)) or question
+
+
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)
+    query = normalize(question)
+    wants_number = bool(re.search(r"\b(?:cuant[oa]s?|cuant[oa]|maximo|minimo|umbral|numero|how many)\b", query))
     candidates = []
     for rank, chunk in enumerate(chunks):
         if chunk.section.casefold() == "references":
             continue
         cleaned = re.sub(r"(?<=\w)\s*-\s+(?=[a-z])", "", chunk.text)
         sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n+", cleaned) if s.strip()]
+        section = normalize(chunk.section).split()
+        heading_matches = terms.intersection(section) - _GENERIC
         for text in sentences:
             plain = normalize(text)
-            matches = {term for term in terms if any(word.startswith(term) for word in plain.split())}
-            strong = named.intersection(plain.split())
+            words = plain.split()
+            matches = {term for term in terms if any(word.startswith(term) for word in words)}
+            strong = named.intersection(words)
             specific = matches - _GENERIC
-            supported = bool(strong or len(specific) >= 2)
+            numeric = bool(wants_number and re.search(r"\d", plain) and specific)
+            supported = bool(strong or len(specific) >= 2 or (numeric and heading_matches))
             score = 6 * len(strong) + 2 * len(specific) + len(matches) - 0.35 * rank
+            score += len(heading_matches) + (3 if numeric else 0)
             candidates.append((score, " ".join(text.split()), chunk, supported))
     if not candidates:
         return None

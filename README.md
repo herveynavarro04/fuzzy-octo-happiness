@@ -430,6 +430,22 @@ aclaratorias y atribuyó un título incorrecto al artículo.
 - [Resultados de Qwen3 0.6B por pregunta](data/eval_results_real_cpu.csv).
 - [Procedimiento para repetir la evaluación](HANDOFF.md).
 
+La revisión posterior por ngrok confirmó tres consultas bibliográficas con
+citas a la página 1: título, los ocho autores y revista con fecha de publicación.
+El API tardó entre 200 y 722 ms en esas consultas. Estas respuestas se extraen
+de la primera página indexada. Para preguntas de contenido, el perfil CPU
+expande términos de búsqueda en español para BM25 y prioriza oraciones que
+comparten términos o nombres técnicos con la pregunta. Si Ollama no responde,
+el agente muestra como cita textual un pasaje con coincidencias suficientes
+o indica que no encontró evidencia.
+
+El conjunto complementario contiene 15 preguntas de contenido y 3 fuera del
+alcance. Las respuestas de referencia permiten revisar exactitud factual
+además de la ubicación de las citas.
+
+- [Preguntas complementarias](data/eval_questions_holdout.jsonl).
+- [Respuestas de referencia](data/eval_expected_holdout.csv).
+
 ### Validación local en Windows con Docker Engine en WSL (29-nov-2026)
 
 Docling procesó el PDF en CPU y OpenSearch indexó 513 fragmentos.

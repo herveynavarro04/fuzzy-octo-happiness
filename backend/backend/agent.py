@@ -39,7 +39,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import Usage
 
 from contracts import Answer, Chunk, Citation
-from backend.evidence import bibliographic_answer, candidate_excerpt, normalize
+from backend.evidence import bibliographic_answer, candidate_excerpt, lexical_query, normalize
 from retrieval.retrieve import article_abstract, first_page_chunks, retrieve, retrieve_lexical
 from retrieval.settings import get_settings
 
@@ -196,24 +196,35 @@ async def run_prefetched(
         query = f"{prior[0]['content']} {question}"
     if live:
         start = time.perf_counter()
+        lexical = lexical_query(query)
         try:
-            chunks = await asyncio.wait_for(asyncio.to_thread(retrieve, query), timeout=8)
+            chunks = await asyncio.wait_for(
+                asyncio.to_thread(retrieve, query, 8, lexical_query=lexical), timeout=8,
+            )
         except (TimeoutError, httpx.HTTPError, OpenSearchException):
             log.warning("Hybrid search exceeded its budget or failed; using lexical search")
-            chunks = await asyncio.wait_for(asyncio.to_thread(retrieve_lexical, query, 5), timeout=5)
+            try:
+                chunks = await asyncio.wait_for(asyncio.to_thread(retrieve_lexical, lexical, 8), timeout=5)
+            except (TimeoutError, OpenSearchException):
+                return Answer(answer="La búsqueda no estuvo disponible. Intenta de nuevo.", found_in_paper=False), Usage()
         deps.last_chunks = chunks
         deps.retrieval_ms = int((time.perf_counter() - start) * 1000)
     else:
         chunks = await asyncio.to_thread(_search, deps, query)
     excerpt = candidate_excerpt(query, chunks) if live else None
-    if excerpt:
-        _, cited, _ = excerpt
+    if excerpt and excerpt[2]:
+        selected_text, cited, _ = excerpt
         chunks = [cited, *(chunk for chunk in chunks if chunk.id != cited.id)][:3]
+    else:
+        selected_text = None
+        if live:
+            chunks = chunks[:3]
     prompt = json.dumps({
         "pregunta": question,
         "historial": prior,
         "pasajes": [
-            {"n": index, "sección": chunk.section, "texto": chunk.text[:500 if live else 900]}
+            {"n": index, "sección": chunk.section,
+             "texto": selected_text if index == 1 and selected_text else chunk.text[:500 if live else 900]}
             for index, chunk in enumerate(chunks, 1)
         ],
     }, ensure_ascii=False)
