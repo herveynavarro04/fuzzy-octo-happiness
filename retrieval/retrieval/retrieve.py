@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import logging
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import redis
@@ -22,6 +24,8 @@ log = logging.getLogger("retrieve")
 
 _RRF_K = 60
 _POOL = 20  # candidatos por lado antes de fusionar
+_CLAIM_MARKERS = ("we observed", "our findings showed", "we found", "our analysis showed",
+                  "results show")
 
 
 def _os() -> OpenSearch:
@@ -73,9 +77,47 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
     )
 
 
+@lru_cache(maxsize=2)
+def _docling_chunks(path: Path, modified_ns: int) -> tuple[Chunk, ...]:
+    with path.open(encoding="utf-8") as file:
+        return tuple(Chunk.model_validate_json(line) for line in file if line.strip())
+
+
+def _focus_claims(chunks: list[Chunk]) -> list[Chunk]:
+    pattern = "|".join(_CLAIM_MARKERS)
+    focused = []
+    for chunk in chunks:
+        claim = re.search(pattern, chunk.text, re.IGNORECASE)
+        if claim and claim.start() < 550 and len(chunk.text) - claim.start() > 250:
+            chunk = chunk.model_copy(update={"text": chunk.text[claim.start():]})
+        focused.append(chunk)
+    return focused
+
+
 def article_section(headings: set[str]) -> list[Chunk]:
     if not headings:
         return []
+    focus_claims = bool({"results", "findings", "conclusion"} & headings)
+    corpus = Path("data/chunks.jsonl")
+    if corpus.is_file():
+        matching = [
+            chunk for chunk in _docling_chunks(corpus, corpus.stat().st_mtime_ns)
+            if chunk.kind == "text" and len(chunk.text) > 100
+            and not chunk.section.startswith("Fig.")
+            and not chunk.text.startswith("Keywords")
+            and any(heading in chunk.section.casefold() for heading in headings)
+        ]
+        if matching:
+            if focus_claims:
+                matching.sort(key=lambda chunk: (
+                    "conclusion" in chunk.section.casefold(),
+                    sum(marker in chunk.text.casefold() for marker in _CLAIM_MARKERS),
+                ), reverse=True)
+            unique: dict[str, Chunk] = {}
+            for chunk in matching:
+                unique.setdefault(chunk.section, chunk)
+            relevant = list(unique.values())[:3]
+            return _focus_claims(relevant) if focus_claims else relevant
     heading_queries = [
         {"wildcard": {"section": {"value": f"*{heading}*", "case_insensitive": True}}}
         for heading in sorted(headings)
@@ -90,13 +132,10 @@ def article_section(headings: set[str]) -> list[Chunk]:
             {"prefix": {"section": "Fig."}},
         ],
     }
-    claim_markers = ("we observed", "our findings showed", "we found", "our analysis showed",
-                     "results show")
-    focus_claims = bool({"results", "findings", "conclusion"} & headings)
     if focus_claims:
         query["should"] = [
             {"match_phrase": {"text": marker}}
-            for marker in claim_markers
+            for marker in _CLAIM_MARKERS
         ]
         if {"results", "findings"} & headings:
             query["should"].append({"wildcard": {"section": {
@@ -110,13 +149,7 @@ def article_section(headings: set[str]) -> list[Chunk]:
         "sort": ["_score", {"page": "asc"}],
     }, request_timeout=5)
     chunks = [_hit_to_chunk(hit["_id"], hit["_source"], 0) for hit in result["hits"]["hits"]]
-    if focus_claims:
-        pattern = "|".join(claim_markers)
-        for chunk in chunks:
-            claim = re.search(pattern, chunk.text, re.IGNORECASE)
-            if claim and claim.start() < 550 and len(chunk.text) - claim.start() > 250:
-                chunk.text = chunk.text[claim.start():]
-    return chunks
+    return _focus_claims(chunks) if focus_claims else chunks
 
 
 def first_page_chunks() -> list[Chunk]:

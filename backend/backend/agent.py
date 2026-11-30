@@ -191,14 +191,17 @@ async def run_prefetched(
             except OpenSearchException:
                 log.warning("Could not retrieve the article metadata")
         lexical = lexical_query(query)
-        try:
-            chunks = await asyncio.wait_for(
-                asyncio.to_thread(retrieve, query, 8, lexical_query=lexical), timeout=8,
-            )
-        except (TimeoutError, httpx.HTTPError, OpenSearchException):
-            log.warning("Hybrid search exceeded its budget or failed; using lexical search")
+        chunks = None
+        if os.getenv("CPU_EMBED_SERVER") != "lexical":
             try:
-                chunks = await asyncio.wait_for(asyncio.to_thread(retrieve_lexical, lexical, 8), timeout=5)
+                chunks = await asyncio.wait_for(
+                    asyncio.to_thread(retrieve, query, 8, lexical_query=lexical), timeout=8,
+                )
+            except (TimeoutError, httpx.HTTPError, OpenSearchException):
+                log.warning("Hybrid search exceeded its budget or failed; using lexical search")
+        if chunks is None:
+            try:
+                chunks = await asyncio.wait_for(asyncio.to_thread(retrieve_lexical, lexical, 8), timeout=6)
             except (TimeoutError, OpenSearchException):
                 if not explicit_section:
                     return Answer(answer="La búsqueda no estuvo disponible. Intenta de nuevo.", found_in_paper=False), Usage()

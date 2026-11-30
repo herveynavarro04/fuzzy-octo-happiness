@@ -461,8 +461,8 @@ contenido después de corregir la extracción de datos numéricos y el manejo
 de fallos de búsqueda. Estas cifras corresponden al conjunto complementario.
 
 En este equipo, la prueba de vLLM simultáneo y el resto del stack interrumpió
-WSL. La demo conserva Ollama y la recuperación E5 mediante Transformers.
-El modo por fases sigue siendo la evidencia de recuperación con vLLM.
+WSL. La evaluación local por fases y la prueba simultánea en GitHub
+Actions conservan la evidencia de recuperación con vLLM.
 
 - [Preguntas complementarias](data/eval_questions_holdout.jsonl).
 - [Respuestas de referencia](data/eval_expected_holdout.csv).
@@ -717,6 +717,12 @@ memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
 activo para las consultas nuevas.
 
+En la computadora de la demo pública se usa `CPU_EMBED_SERVER=lexical`
+para dejar memoria libre a Ollama. Este modo busca por BM25 en OpenSearch
+y recupera secciones directamente del corpus procesado por Docling.
+`CPU_EMBED_SERVER=transformers` y `CPU_EMBED_SERVER=vllm` habilitan
+la búsqueda híbrida en el perfil CPU.
+
 En una [ejecución de GitHub Actions](https://github.com/herveynavarro04/fuzzy-octo-happiness/actions/runs/46358786148),
 ambos servidores CPU atendieron la misma consulta de chat sin caché. Durante
 esa consulta vLLM completó una llamada de embeddings y Ollama generó
@@ -725,7 +731,7 @@ esa consulta vLLM completó una llamada de embeddings y Ollama generó
 
 En la demo CPU, las consultas sobre el tema, el abstract y la conclusión
 buscan secciones en el PDF indexado. El agente combina esos pasajes con la
-recuperación híbrida y solicita a Ollama una respuesta con citas. Solo
+búsqueda del perfil activo y solicita a Ollama una respuesta con citas. Solo
 incorpora el turno anterior a la búsqueda en seguimientos explícitos.
 Si los embeddings tardan demasiado, la búsqueda puede seguir por BM25.
 Ollama tiene hasta 50 s para generar. Si agota ese tiempo o su respuesta

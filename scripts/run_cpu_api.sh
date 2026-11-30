@@ -64,6 +64,9 @@ fi
 
 # The same E5 weights and mean pooling keep queries in the indexed vector space.
 # Free the vLLM engine's memory before serving live answers with Ollama.
+if [[ "${CPU_EMBED_SERVER:-transformers}" == lexical ]]; then
+    exec uvicorn backend.main:app --host 0.0.0.0 --port 8000
+fi
 if [[ "${CPU_EMBED_SERVER:-transformers}" == vllm ]]; then
     sh /app/scripts/serve_vllm_cpu.sh &
 else
