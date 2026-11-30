@@ -34,7 +34,10 @@ def _redis() -> redis.Redis:
 def _bm25(
     cli: OpenSearch, index: str, query: str, size: int, *, timeout: int = 30,
 ) -> list[dict[str, Any]]:
-    body = {"size": size, "query": {"match": {"text": query}}}
+    body = {
+        "size": size,
+        "query": {"multi_match": {"query": query, "fields": ["text", "section^2"]}},
+    }
     res = cli.search(index=index, body=body, request_timeout=timeout)
     return res["hits"]["hits"]
 
@@ -80,6 +83,13 @@ def article_abstract() -> Chunk | None:
         hit = hits[0]
         return _hit_to_chunk(hit["_id"], hit["_source"], 0)
     return None
+
+
+def first_page_chunks() -> list[Chunk]:
+    result = _os().search(index=get_settings().opensearch_index, body={
+        "size": 30, "query": {"term": {"page": 1}},
+    }, request_timeout=5)
+    return [_hit_to_chunk(hit["_id"], hit["_source"], 0) for hit in result["hits"]["hits"]]
 
 
 def retrieve_lexical(query: str, k: int) -> list[Chunk]:
