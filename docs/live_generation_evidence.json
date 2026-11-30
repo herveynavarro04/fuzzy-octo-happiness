@@ -1,0 +1,91 @@
+{
+  "model": "qwen2.5:1.5b",
+  "retrieval_profile": "lexical",
+  "demo_commit": "16ca3ec",
+  "cases": [
+    {
+      "question": "¿Qué resultados encontraron los autores?",
+      "answer": "Los autores encontraron que el integrar herramientas externas (RQ2) es un motor principal del autonomía LLM y que las configuraciones multi-agente demostran ventajas notables en áreas como la inteligencia social, la resolución de problemas cooperativos y asistencia a decisiones altamente estresantes.",
+      "citations": [
+        {
+          "chunk_id": "7d4502da-6105-4c50-9b7d-3bdd886d843b",
+          "section": "12  Conclusion",
+          "page": 49
+        },
+        {
+          "chunk_id": "b1d7c538-c9e4-4944-9786-54536f67be32",
+          "section": "10  Discussion",
+          "page": 43
+        }
+      ],
+      "latency_ms": 49190,
+      "run_id": "f80bf1fc-813c-4537-a6d9-10ef8b084602",
+      "model": "qwen2.5:1.5b",
+      "input_tokens": 693,
+      "output_tokens": 85
+    },
+    {
+      "question": "¿En qué tareas ven ventajas los autores para varios agentes colaborando?",
+      "answer": "Los autores observaron que las configuraciones multiagenticas demostraron ventajas en áreas como la inteligencia social, el resolución cooperativa de problemas y la asistencia a decisiones altamente estresantes, tales como la atención médica, la investigación científica y tareas complejas de ingeniería.",
+      "citations": [
+        {
+          "chunk_id": "7d4502da-6105-4c50-9b7d-3bdd886d843b",
+          "section": "12  Conclusion",
+          "page": 49
+        },
+        {
+          "chunk_id": "bebda08b-8d69-415c-a58c-3a08e6746437",
+          "section": "6.1.2  Multi-agent LLM systems",
+          "page": 20
+        },
+        {
+          "chunk_id": "9eb36f3b-15a3-4338-8f39-64b1be8e1b02",
+          "section": "6.3.2  Multi-agent LLM systems' application domain",
+          "page": 23
+        }
+      ],
+      "latency_ms": 37765,
+      "run_id": "110f7079-cb2f-4e44-926f-0852c6bd2e3d",
+      "model": "qwen2.5:1.5b",
+      "input_tokens": 627,
+      "output_tokens": 83
+    },
+    {
+      "question": "¿Cómo decidieron qué estudios entraban en la revisión?",
+      "answer": "Los autores establecieron un checklist de criterios para incluir y excluir artículos. Los criterios clave se muestran en Fig. 2.",
+      "citations": [
+        {
+          "chunk_id": "77854d8f-3b90-4380-912a-f9726cd2b211",
+          "section": "3  Methodology",
+          "page": 6
+        },
+        {
+          "chunk_id": "656d8f55-f703-427b-8cce-89543169563b",
+          "section": "3.3  Selection criteria",
+          "page": 8
+        }
+      ],
+      "latency_ms": 27612,
+      "run_id": "3a677e7e-9b20-473c-97b0-7a3c55946d0a",
+      "model": "qwen2.5:1.5b",
+      "input_tokens": 567,
+      "output_tokens": 50
+    },
+    {
+      "question": "que hace mas breve y clara los metodos de easytoolS?",
+      "answer": "Los métodos de EasyTool convierten extensas documentaciones de herramientas en instrucciones más breves y claras.",
+      "citations": [
+        {
+          "chunk_id": "17e54d99-e09e-4d55-8746-fa8db8e65ec1",
+          "section": "9.1  Task-oriented and interactive benchmarks",
+          "page": 37
+        }
+      ],
+      "latency_ms": 14259,
+      "run_id": "ac7cbff9-a844-4e47-ad6d-692bfea9179e",
+      "model": "qwen2.5:1.5b",
+      "input_tokens": 455,
+      "output_tokens": 40
+    }
+  ]
+}

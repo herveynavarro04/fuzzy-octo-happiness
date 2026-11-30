@@ -741,6 +741,13 @@ añaden al contexto la primera página. Las preguntas de resultados añaden
 pasajes de los apartados de resultados, discusión o conclusión que existan
 en el índice. Ollama sintetiza la respuesta a partir del contexto recuperado.
 
+Se verificaron cuatro consultas en el chat público sobre resultados,
+ventajas de la colaboración multiagente, criterios de selección y EASYTOOL.
+Los registros de PostgreSQL confirman que Qwen2.5 generó entre 40 y 85 tokens
+de salida por consulta. Las respuestas citaron pasajes del PDF y el API
+tardó entre 14.3 y 49.2 s en estos casos.
+[Registro de generación en la demo pública](docs/live_generation_evidence.json).
+
 Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
 La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en
 Redis el contexto de las 28 preguntas. La segunda apaga vLLM, reutiliza ese
