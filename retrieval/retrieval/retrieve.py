@@ -90,14 +90,18 @@ def article_section(headings: set[str]) -> list[Chunk]:
             {"prefix": {"section": "Fig."}},
         ],
     }
-    claim_markers = ("we observed", "our findings", "we found", "our analysis showed",
-                     "results show", "we identified")
+    claim_markers = ("we observed", "our findings showed", "we found", "our analysis showed",
+                     "results show")
     focus_claims = bool({"results", "findings", "conclusion"} & headings)
     if focus_claims:
         query["should"] = [
             {"match_phrase": {"text": marker}}
             for marker in claim_markers
         ]
+        if {"results", "findings"} & headings:
+            query["should"].append({"wildcard": {"section": {
+                "value": "*conclusion*", "case_insensitive": True, "boost": 3,
+            }}})
     result = _os().search(index=get_settings().opensearch_index, body={
         "size": 3,
         "_source": ["text", "section", "page", "kind"],

@@ -1,0 +1,49 @@
+{
+  "github_run": "https://github.com/herveynavarro04/fuzzy-octo-happiness/actions/runs/46358325656",
+  "commit": "6674dbd7ad746dcf20ee3ccdeb8376ac49b13bb2",
+  "conclusion": "success",
+  "evidence": {
+    "health": {
+      "ok": true,
+      "fake_models": false
+    },
+    "question": "According to the review, what does the IN3 benchmark test by asking clarifying questions?",
+    "answer": {
+      "answer": {
+        "answer": "The IN3 benchmark tests an agent's capacity to understand user intentions by prompting them to ask clarifying questions.",
+        "citations": [
+          {
+            "chunk_id": "b1591842-63d2-4e58-9f67-4b3ece2413e3",
+            "section": "9.1  Task-oriented and interactive benchmarks",
+            "page": 37
+          },
+          {
+            "chunk_id": "c0133f8a-494f-4263-b675-7ce7af2522ac",
+            "section": "9.3  Datasets for agent training and grounding",
+            "page": 42
+          }
+        ],
+        "found_in_paper": true
+      },
+      "session_id": "37c6b789-ea36-4a61-bcde-477d4e73a739",
+      "run_id": "c2c60cfe-bc4c-4e8b-9567-38ec8aae4beb",
+      "cache_hit": false,
+      "latency_ms": 20515
+    },
+    "run": {
+      "id": "c2c60cfe-bc4c-4e8b-9567-38ec8aae4beb",
+      "mode": "chat",
+      "question": "According to the review, what does the IN3 benchmark test by asking clarifying questions?",
+      "answer": "The IN3 benchmark tests an agent's capacity to understand user intentions by prompting them to ask clarifying questions.",
+      "input_tokens": 833,
+      "output_tokens": 38,
+      "latency_ms": 20515,
+      "retrieval_ms": 115,
+      "cache_hit": false,
+      "model": "qwen2.5:1.5b",
+      "error": null,
+      "created_at": "2026-11-29T23:22:28.836455-06:00"
+    },
+    "vllm_embedding_requests_during_answer": 1
+  }
+}

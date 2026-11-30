@@ -702,18 +702,26 @@ desde la raíz del repositorio:
 
 ```bash
 cp -n .env.example .env
+export CPU_LLM_MODEL=qwen2.5:1.5b
 bash scripts/start_ollama_wsl_cpu.sh
 make up-cpu
 ```
 
 Este perfil usa `vLLM 0.19.1` para generar los embeddings del índice cuando
-todavía no existe y Ollama con `qwen3:0.6b` para generar respuestas. Con un
+todavía no existe y Ollama para generar respuestas. La demo usa
+`qwen2.5:1.5b`. Con un
 índice listo, el API sirve consultas nuevas con un proceso de Transformers
 que usa los mismos pesos E5 y mean pooling. Esa configuración reduce la
 memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 `paper_chunks_cpu` es independiente del índice simulado.
 Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
 activo para las consultas nuevas.
+
+En una [ejecución de GitHub Actions](https://github.com/herveynavarro04/fuzzy-octo-happiness/actions/runs/46358325656),
+ambos servidores CPU atendieron la misma consulta de chat sin caché. Durante
+esa consulta vLLM completó una llamada de embeddings y Ollama generó
+38 tokens. La respuesta sobre IN3 citó la página 37 y tomó 20.5 s en el API.
+[Registro de la consulta](docs/concurrent_cpu_evidence.json).
 
 En la demo CPU, las consultas sobre el tema, el abstract y la conclusión
 buscan secciones en el PDF indexado. El agente combina esos pasajes con la
