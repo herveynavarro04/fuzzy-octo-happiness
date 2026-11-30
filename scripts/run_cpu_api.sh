@@ -4,7 +4,9 @@ set -eu
 . /app/scripts/cpu_env.sh
 export CPU_LIVE_DEMO=true
 export HF_HOME=/app/data/hf_cpu TOKENIZERS_PARALLELISM=false
-curl -fsS --max-time 10 "$OLLAMA_URL/api/version"
+if ! curl -fsS --max-time 5 "$OLLAMA_URL/api/version"; then
+    printf 'Ollama is not ready; the API will use available evidence until it responds.\n' >&2
+fi
 
 wait_for_embeddings() {
     i=0

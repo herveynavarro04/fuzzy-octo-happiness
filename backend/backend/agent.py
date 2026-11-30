@@ -39,7 +39,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import Usage
 
 from contracts import Answer, Chunk, Citation
-from backend.evidence import bibliographic_answer, candidate_excerpt, lexical_query, normalize
+from backend.evidence import bibliographic_answer, candidate_excerpt, lexical_query, normalize, structured_fact
 from retrieval.retrieve import article_abstract, first_page_chunks, retrieve, retrieve_lexical
 from retrieval.settings import get_settings
 
@@ -209,6 +209,10 @@ async def run_prefetched(
                 return Answer(answer="La búsqueda no estuvo disponible. Intenta de nuevo.", found_in_paper=False), Usage()
         deps.last_chunks = chunks
         deps.retrieval_ms = int((time.perf_counter() - start) * 1000)
+        fact = structured_fact(question, chunks)
+        if fact:
+            text, chunk = fact
+            return Answer(answer=text, citations=[_citation(chunk)]), Usage()
     else:
         chunks = await asyncio.to_thread(_search, deps, query)
     excerpt = candidate_excerpt(query, chunks) if live else None

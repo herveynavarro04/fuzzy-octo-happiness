@@ -63,6 +63,37 @@ def lexical_query(question: str) -> str:
     return " ".join(sorted(terms | named)) or question
 
 
+def structured_fact(question: str, chunks: list[Chunk]) -> tuple[str, Chunk] | None:
+    """Extract values only from explicit statements with matching scope."""
+    query = normalize(question)
+    scale = re.search(r"\b(?:calificacion|puntuacion|valor|score) (?:de )?([0-9]+)\b", query)
+    threshold = re.search(r"\b(?:umbral minimo|minimo de puntos|minimum threshold)\b", query)
+    maximum = re.search(r"\b(?:maximo total|puntuacion maxima|maximum total)\b", query)
+    period = re.search(r"\b(?:intervalo de anos|periodo de publicacion|publication period)\b", query)
+    for chunk in chunks:
+        if chunk.section.casefold() == "references":
+            continue
+        if scale:
+            value = re.search(rf'\({scale[1]}\) means "([^"]+)"', chunk.text, re.I)
+            if value:
+                meanings = {"no": "no", "partially": "parcialmente", "yes": "sí"}
+                meaning = meanings.get(value[1].lower(), value[1])
+                return f"Una puntuación de {scale[1]} significa «{meaning}».", chunk
+        if threshold:
+            value = re.search(r"minimum inclusion threshold\s*\(total score\s*[≥>]\s*(\d+)", chunk.text, re.I)
+            if value:
+                return f"El umbral mínimo de inclusión es de {value[1]} puntos.", chunk
+        if maximum:
+            value = re.search(r"maximum possible (?:total )?score of (\d+)", chunk.text, re.I)
+            if value:
+                return f"La puntuación máxima total es de {value[1]} puntos.", chunk
+        if period:
+            value = re.search(r"(?:papers|studies) published between (\d{4}) and (\d{4})", chunk.text, re.I)
+            if value:
+                return f"La revisión incluyó estudios publicados entre {value[1]} y {value[2]}.", chunk
+    return None
+
+
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)
     query = normalize(question)
