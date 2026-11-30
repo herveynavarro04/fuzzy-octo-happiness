@@ -46,6 +46,8 @@ _TERMS = {
     "resumen": "abstract", "concluyen": "conclusion",
     "agente": "agent", "individual": "single", "individuales": "single",
     "equipo": "team", "varios": "multiple", "diferencia": "compare", "diferencias": "compare",
+    "entraban": "inclusion", "admitieron": "inclusion", "decidieron": "selection",
+    "seleccionaron": "selection", "eligieron": "selection", "hallaron": "findings",
 }
 _STOP = set(
     "about article articulo puede pueden tiene tienen quien quienes explica describe "
@@ -81,6 +83,10 @@ def heading_terms(question: str) -> set[str]:
                         "results", "findings", "discussion", "conclusion"}
     if {"results", "findings"} & headings:
         headings.update({"discussion", "conclusion"})
+    if {"selection", "inclusion"} & terms and {"studies", "papers", "review"} & terms:
+        headings.update({"selection", "methodology"})
+    if {"agent", "single", "compare"} <= terms:
+        headings.update({"conclusion", "frameworks"})
     return headings
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
 
 import redis
@@ -75,25 +76,43 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
 def article_section(headings: set[str]) -> list[Chunk]:
     if not headings:
         return []
+    heading_queries = [
+        {"wildcard": {"section": {"value": f"*{heading}*", "case_insensitive": True}}}
+        for heading in sorted(headings)
+    ]
+    query: dict[str, Any] = {
+        "filter": [
+            {"term": {"kind": "text"}},
+            {"bool": {"should": heading_queries, "minimum_should_match": 1}},
+        ],
+        "must_not": [
+            {"match_phrase_prefix": {"text": "Keywords"}},
+            {"prefix": {"section": "Fig."}},
+        ],
+    }
+    claim_markers = ("we observed", "our findings", "we found", "our analysis showed",
+                     "results show", "we identified")
+    focus_claims = bool({"results", "findings", "conclusion"} & headings)
+    if focus_claims:
+        query["should"] = [
+            {"match_phrase": {"text": marker}}
+            for marker in claim_markers
+        ]
     result = _os().search(index=get_settings().opensearch_index, body={
         "size": 3,
         "_source": ["text", "section", "page", "kind"],
         "collapse": {"field": "section"},
-        "query": {"bool": {
-            "filter": {"term": {"kind": "text"}},
-            "should": [
-                {"wildcard": {"section": {"value": f"*{heading}*", "case_insensitive": True}}}
-                for heading in sorted(headings)
-            ],
-            "minimum_should_match": 1,
-            "must_not": [
-                {"match_phrase_prefix": {"text": "Keywords"}},
-                {"prefix": {"section": "Fig."}},
-            ],
-        }},
+        "query": {"bool": query},
         "sort": ["_score", {"page": "asc"}],
     }, request_timeout=5)
-    return [_hit_to_chunk(hit["_id"], hit["_source"], 0) for hit in result["hits"]["hits"]]
+    chunks = [_hit_to_chunk(hit["_id"], hit["_source"], 0) for hit in result["hits"]["hits"]]
+    if focus_claims:
+        pattern = "|".join(claim_markers)
+        for chunk in chunks:
+            claim = re.search(pattern, chunk.text, re.IGNORECASE)
+            if claim and claim.start() < 550 and len(chunk.text) - claim.start() > 250:
+                chunk.text = chunk.text[claim.start():]
+    return chunks
 
 
 def first_page_chunks() -> list[Chunk]:
