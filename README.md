@@ -717,10 +717,10 @@ memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
 activo para las consultas nuevas.
 
-En una [ejecución de GitHub Actions](https://github.com/herveynavarro04/fuzzy-octo-happiness/actions/runs/46358325656),
+En una [ejecución de GitHub Actions](https://github.com/herveynavarro04/fuzzy-octo-happiness/actions/runs/46358786148),
 ambos servidores CPU atendieron la misma consulta de chat sin caché. Durante
 esa consulta vLLM completó una llamada de embeddings y Ollama generó
-38 tokens. La respuesta sobre IN3 citó la página 37 y tomó 20.5 s en el API.
+35 tokens. La respuesta sobre IN3 citó la página 37 y tomó 17.5 s en el API.
 [Registro de la consulta](docs/concurrent_cpu_evidence.json).
 
 En la demo CPU, las consultas sobre el tema, el abstract y la conclusión

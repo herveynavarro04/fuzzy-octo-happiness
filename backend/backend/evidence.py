@@ -48,6 +48,7 @@ _TERMS = {
     "equipo": "team", "varios": "multiple", "diferencia": "compare", "diferencias": "compare",
     "entraban": "inclusion", "admitieron": "inclusion", "decidieron": "selection",
     "seleccionaron": "selection", "eligieron": "selection", "hallaron": "findings",
+    "ventajas": "advantages", "colaborando": "collaboration",
 }
 _STOP = set(
     "about article articulo puede pueden tiene tienen quien quienes explica describe "
@@ -73,6 +74,8 @@ def lexical_query(question: str) -> str:
         variants.update({"findings", "results", "discussion"})
     if "agent" in terms and "single" in terms:
         variants.update({"single-agent", "multi-agent"})
+    if "agent" in terms and "multiple" in terms:
+        variants.add("multi-agent")
     return " ".join(sorted(terms | named | variants)) or question
 
 
@@ -87,6 +90,8 @@ def heading_terms(question: str) -> set[str]:
         headings.update({"selection", "methodology"})
     if {"agent", "single", "compare"} <= terms:
         headings.update({"conclusion", "frameworks"})
+    if {"agent", "multiple", "advantages"} <= terms:
+        headings.add("conclusion")
     return headings
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)

@@ -179,7 +179,12 @@ async def run_prefetched(
                 explicit_section = await asyncio.to_thread(article_section, headings)
             except OpenSearchException:
                 log.warning("Could not retrieve relevant document headings")
-        elif re.search(r"\b(?:titulo|title|autores|authors|escribio|wrote|publico|published)\b", phrase):
+        elif re.search(
+            r"^(?:cual es el titulo|what is the title|quienes son los autores|who are the authors|"
+            r"quien escribio|who wrote|cuando se publico|en que revista|en que ano se publico|"
+            r"when was (?:the|this) paper published)\b",
+            phrase,
+        ):
             try:
                 explicit_section = [chunk for chunk in await asyncio.to_thread(first_page_chunks)
                                     if len(chunk.text) > 35][:3]
@@ -199,7 +204,8 @@ async def run_prefetched(
                     return Answer(answer="La búsqueda no estuvo disponible. Intenta de nuevo.", found_in_paper=False), Usage()
                 chunks = []
         if explicit_section:
-            chunks = list({chunk.id: chunk for chunk in [*explicit_section, *chunks]}.values())
+            section_ids = {chunk.id for chunk in explicit_section}
+            chunks = [*explicit_section, *(chunk for chunk in chunks if chunk.id not in section_ids)]
         if not re.search(r"\b(?:referencias|references|bibliografia|bibliography)\b", phrase):
             chunks = [chunk for chunk in chunks if chunk.section.casefold() != "references"]
         deps.last_chunks = chunks
