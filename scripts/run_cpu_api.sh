@@ -28,7 +28,21 @@ cleanup() {
 trap 'cleanup' EXIT
 trap 'exit 143' TERM INT
 
-if ! curl -fsS "$OPENSEARCH_URL/$OPENSEARCH_INDEX/_count" >/dev/null; then
+index_status=
+for attempt in $(seq 1 90); do
+    index_status=$(curl -s --max-time 4 -o /dev/null -w '%{http_code}' \
+        "$OPENSEARCH_URL/$OPENSEARCH_INDEX/_count" || true)
+    case "$index_status" in
+        200|404) break ;;
+    esac
+    sleep 2
+done
+case "$index_status" in
+    200|404) ;;
+    *) printf 'OpenSearch did not become ready (HTTP %s)\n' "$index_status" >&2; exit 1 ;;
+esac
+
+if [[ "$index_status" == 404 ]]; then
     if [ ! -s /app/data/chunks.jsonl ]; then
         python -m retrieval.ingest chunks
     fi
