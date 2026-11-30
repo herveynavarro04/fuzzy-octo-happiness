@@ -443,8 +443,30 @@ El conjunto complementario contiene 15 preguntas de contenido y 3 fuera del
 alcance. Las respuestas de referencia permiten revisar exactitud factual
 además de la ubicación de las citas.
 
+| Evaluación complementaria en el perfil CPU de la demo | Resultado |
+| --- | ---: |
+| Consultas HTTP 200 | 18/18 |
+| Preguntas de contenido con una cita | 15/15 |
+| Cita en la página prevista | 12/15 |
+| Respuestas respaldadas por la cita y suficientes según la revisión manual | 14/15 |
+| Preguntas fuera de alcance rechazadas | 3/3 |
+| Latencia media del API | 16.8 s |
+
+La revisión de contenido aceptó pasajes que responden en otras páginas del
+survey. La respuesta sobre ReAct menciona la combinación de razonamiento y
+acción, pero omite cómo se alternan y no da un ejemplo. Once respuestas
+de contenido muestran citas textuales y cuatro extraen datos explícitos.
+La corrida se reanudó tras reiniciar WSL. Se repitieron cinco consultas de
+contenido después de corregir la extracción de datos numéricos y el manejo
+de fallos de búsqueda. Estas cifras corresponden al conjunto complementario.
+
+En este equipo, la prueba de vLLM simultáneo y el resto del stack interrumpió
+WSL. La demo conserva Ollama y la recuperación E5 mediante Transformers.
+El modo por fases sigue siendo la evidencia de recuperación con vLLM.
+
 - [Preguntas complementarias](data/eval_questions_holdout.jsonl).
 - [Respuestas de referencia](data/eval_expected_holdout.csv).
+- [Respuestas y citas de la evaluación complementaria](data/eval_quality_holdout.csv).
 
 ### Validación local en Windows con Docker Engine en WSL (29-nov-2026)
 
