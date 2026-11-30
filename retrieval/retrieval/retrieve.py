@@ -72,17 +72,17 @@ def _hit_to_chunk(hit_id: str, src: dict, score: float) -> Chunk:
     )
 
 
-def article_abstract() -> Chunk | None:
+def article_section(heading: str) -> list[Chunk]:
     result = _os().search(index=get_settings().opensearch_index, body={
-        "size": 1,
-        "query": {"term": {"section": "Abstract"}},
+        "size": 4,
+        "_source": ["text", "section", "page", "kind"],
+        "query": {"bool": {
+            "filter": {"wildcard": {"section": {"value": f"*{heading}*", "case_insensitive": True}}},
+            "must_not": {"match_phrase_prefix": {"text": "Keywords"}},
+        }},
         "sort": [{"page": "asc"}],
     }, request_timeout=5)
-    hits = result["hits"]["hits"]
-    if hits:
-        hit = hits[0]
-        return _hit_to_chunk(hit["_id"], hit["_source"], 0)
-    return None
+    return [_hit_to_chunk(hit["_id"], hit["_source"], 0) for hit in result["hits"]["hits"]]
 
 
 def first_page_chunks() -> list[Chunk]:

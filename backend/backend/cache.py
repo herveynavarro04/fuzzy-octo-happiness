@@ -69,7 +69,7 @@ def _answer_key(question: str) -> str:
         os.environ.get("OLLAMA_PREFETCH", ""),
         os.environ.get("CPU_LIVE_DEMO", ""),
     ], separators=(",", ":"))
-    return f"answer:single:{config}:{question.strip().lower()}"
+    return f"answer:single:v2:{config}:{question.strip().lower()}"
 
 
 async def get_cached_answer(question: str) -> Optional[dict]:

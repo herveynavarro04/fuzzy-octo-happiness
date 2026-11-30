@@ -60,7 +60,8 @@ def anchors(question: str) -> tuple[set[str], set[str]]:
 
 def lexical_query(question: str) -> str:
     terms, named = anchors(question)
-    return " ".join(sorted(terms | named)) or question
+    variants = {term[:-1] for term in terms if len(term) > 5 and term.endswith("s")}
+    return " ".join(sorted(terms | named | variants)) or question
 
 
 def structured_fact(question: str, chunks: list[Chunk]) -> tuple[str, Chunk] | None:
@@ -112,6 +113,10 @@ def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, b
             matches = {term for term in terms if any(word.startswith(term) for word in words)}
             strong = named.intersection(words)
             specific = matches - _GENERIC
+            # Docling text preserves technical names even when the query uses
+            # lowercase or adds a Spanish plural suffix.
+            proper = {word.casefold() for word in _NAMED.findall(text)}
+            strong |= proper.intersection(terms | {word[:-1] for word in terms if word.endswith("s")})
             numeric = bool(wants_number and re.search(r"\d", plain) and specific)
             supported = bool(strong or len(specific) >= 2 or (numeric and heading_matches))
             score = 6 * len(strong) + 2 * len(specific) + len(matches) - 0.35 * rank
