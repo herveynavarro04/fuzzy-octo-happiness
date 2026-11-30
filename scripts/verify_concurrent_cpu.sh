@@ -38,6 +38,7 @@ curl -fsS "http://$gateway:8002/health"
 "${compose[@]}" exec -T -e CPU_LLM_MODEL="$CPU_LLM_MODEL" api bash -se <<'CONTAINER'
 . /app/scripts/cpu_env.sh
 export EMBED_URL=http://host.docker.internal:8002/v1
+export CPU_LIVE_DEMO=true
 python -m retrieval.ingest chunks
 python -m retrieval.ingest embeddings
 python -m retrieval.ingest load
@@ -50,7 +51,7 @@ cat /tmp/concurrent-api.log
 exit 1
 CONTAINER
 
-before=$(grep -c 'POST /v1/embeddings HTTP' "$evidence_dir/vllm.log" || true)
+before=$(grep -c 'POST /v1/embeddings HTTP.*200 OK' "$evidence_dir/vllm.log" || true)
 "${compose[@]}" exec -T -e CPU_LLM_MODEL="$CPU_LLM_MODEL" api python - >"$evidence_dir/evidence.json" <<'PYTHON'
 import json
 import os
@@ -70,7 +71,7 @@ assert not result["answer"]["answer"].startswith(("El artículo dice:", "Pasaje 
 assert not result["cache_hit"] and run["id"] == result["run_id"]
 assert run["model"] == os.environ["CPU_LLM_MODEL"] and run["output_tokens"] > 0
 PYTHON
-after=$(grep -c 'POST /v1/embeddings HTTP' "$evidence_dir/vllm.log" || true)
+after=$(grep -c 'POST /v1/embeddings HTTP.*200 OK' "$evidence_dir/vllm.log" || true)
 test "$after" -gt "$before"
 python3 - "$before" "$after" "$evidence_dir/evidence.json" <<'PYTHON'
 import json

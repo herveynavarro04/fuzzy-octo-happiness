@@ -78,13 +78,18 @@ def article_section(headings: set[str]) -> list[Chunk]:
     result = _os().search(index=get_settings().opensearch_index, body={
         "size": 3,
         "_source": ["text", "section", "page", "kind"],
+        "collapse": {"field": "section"},
         "query": {"bool": {
+            "filter": {"term": {"kind": "text"}},
             "should": [
                 {"wildcard": {"section": {"value": f"*{heading}*", "case_insensitive": True}}}
                 for heading in sorted(headings)
             ],
             "minimum_should_match": 1,
-            "must_not": {"match_phrase_prefix": {"text": "Keywords"}},
+            "must_not": [
+                {"match_phrase_prefix": {"text": "Keywords"}},
+                {"prefix": {"section": "Fig."}},
+            ],
         }},
         "sort": ["_score", {"page": "asc"}],
     }, request_timeout=5)

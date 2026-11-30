@@ -44,6 +44,8 @@ _TERMS = {
     "hallazgos": "findings", "metodologia": "methodology", "metodos": "methods",
     "conclusion": "conclusion", "conclusiones": "conclusion", "discusion": "discussion",
     "resumen": "abstract", "concluyen": "conclusion",
+    "agente": "agent", "individual": "single", "individuales": "single",
+    "equipo": "team", "varios": "multiple", "diferencia": "compare", "diferencias": "compare",
 }
 _STOP = set(
     "about article articulo puede pueden tiene tienen quien quienes explica describe "
@@ -67,16 +69,18 @@ def lexical_query(question: str) -> str:
     variants = {term[:-1] for term in terms if len(term) > 5 and term.endswith("s")}
     if "results" in terms or "findings" in terms:
         variants.update({"findings", "results", "discussion"})
+    if "agent" in terms and "single" in terms:
+        variants.update({"single-agent", "multi-agent"})
     return " ".join(sorted(terms | named | variants)) or question
 
 
 def heading_terms(question: str) -> set[str]:
     """Translate ordinary section names into searchable PDF headings."""
     terms, _ = anchors(question)
-    headings = terms & {"abstract", "introduction", "methodology", "methods",
+    headings = terms & {"abstract", "introduction", "methodology",
                         "results", "findings", "discussion", "conclusion"}
     if {"results", "findings"} & headings:
-        headings.add("discussion")
+        headings.update({"discussion", "conclusion"})
     return headings
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)

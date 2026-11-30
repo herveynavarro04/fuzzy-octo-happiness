@@ -722,8 +722,10 @@ incorpora el turno anterior a la búsqueda en seguimientos explícitos.
 Si los embeddings tardan demasiado, la búsqueda puede seguir por BM25.
 Ollama tiene hasta 50 s para generar. Si agota ese tiempo o su respuesta
 carece de referencias, el agente puede mostrar un pasaje recuperado o
-explicar que no encontró evidencia suficiente. Los metadatos y ciertas
-cifras explícitas se cotejan directamente con su fuente.
+explicar que no encontró evidencia suficiente. Las preguntas bibliográficas
+añaden al contexto la primera página. Las preguntas de resultados añaden
+pasajes de los apartados de resultados, discusión o conclusión que existan
+en el índice. Ollama sintetiza la respuesta a partir del contexto recuperado.
 
 Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
 La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en
