@@ -36,12 +36,12 @@ class DoclingUnavailable(RuntimeError):
     pass
 
 
-def _safe_caption(item, default: str) -> str:
+def _safe_caption(item, doc, default: str) -> str:
     """docling-core expone `caption_text` como método en versiones recientes."""
     val = getattr(item, "caption_text", None)
     if callable(val):
         try:
-            val = val()
+            val = val(doc)
         except Exception:
             val = None
     if isinstance(val, str) and val.strip():
@@ -53,10 +53,15 @@ def _safe_caption(item, default: str) -> str:
 
 def _docling_convert(pdf_path: Path):
     try:
-        from docling.document_converter import DocumentConverter
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import PdfPipelineOptions
+        from docling.document_converter import DocumentConverter, PdfFormatOption
     except Exception as e:  # pragma: no cover
         raise DoclingUnavailable(f"docling not importable: {e}") from e
-    conv = DocumentConverter()
+    options = PdfPipelineOptions(generate_picture_images=True)
+    conv = DocumentConverter(format_options={
+        InputFormat.PDF: PdfFormatOption(pipeline_options=options),
+    })
     return conv.convert(str(pdf_path))
 
 
@@ -100,7 +105,7 @@ def _iter_docling_chunks(result) -> Iterable[RawChunk]:
     # Tablas como markdown
     for table in getattr(doc, "tables", []) or []:
         try:
-            md = table.export_to_markdown()
+            md = table.export_to_markdown(doc=doc)
         except Exception:
             continue
         if not md.strip():
@@ -113,7 +118,7 @@ def _iter_docling_chunks(result) -> Iterable[RawChunk]:
         yield RawChunk(
             id=str(uuid.uuid4()),
             text=md,
-            section=_safe_caption(table, "Table"),
+            section=_safe_caption(table, doc, "Table"),
             page=page,
             kind="table",
         )
@@ -126,21 +131,21 @@ def extract_figures(result, out_dir: Path) -> list[RawChunk]:
     doc = result.document
     for i, pic in enumerate(getattr(doc, "pictures", []) or []):
         try:
-            img = pic.image.pil_image if hasattr(pic, "image") and pic.image else None
+            img = pic.get_image(doc)
         except Exception:
             img = None
         if img is None:
             continue
-        img_path = out_dir / f"figure_{i:03d}.png"
-        img.save(img_path)
+        chunk_id = str(uuid.uuid4())
+        img.save(out_dir / f"{chunk_id}.png")
         page = 0
         for prov in getattr(pic, "prov", []) or []:
             if getattr(prov, "page_no", None):
                 page = int(prov.page_no)
                 break
-        caption = _safe_caption(pic, f"Figure {i+1}")
+        caption = _safe_caption(pic, doc, f"Figure {i+1}")
         chunks.append(RawChunk(
-            id=str(uuid.uuid4()),
+            id=chunk_id,
             text=f"[figure placeholder] {caption}",
             section=caption,
             page=page,
@@ -180,7 +185,7 @@ def _fake_chunks(pdf_path: Path) -> list[RawChunk]:
 
 # ----------------------------- IO -----------------------------
 
-def run_chunker(pdf_path: Path, chunks_out: Path, figures_dir: Path) -> int:
+def run_chunker(pdf_path: Path, chunks_out: Path, figures_dir: Path, *, allow_fallback: bool = True) -> int:
     """Corre Docling, extrae figuras y escribe chunks.jsonl. Devuelve #chunks."""
     chunks_out.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -189,9 +194,13 @@ def run_chunker(pdf_path: Path, chunks_out: Path, figures_dir: Path) -> int:
         chunks += extract_figures(result, figures_dir)
         log.info("docling ok: %d chunks", len(chunks))
     except DoclingUnavailable as e:
+        if not allow_fallback:
+            raise
         log.warning("docling unavailable, using fake chunker: %s", e)
         chunks = _fake_chunks(pdf_path)
     except Exception as e:
+        if not allow_fallback:
+            raise
         log.exception("docling failed (%s); falling back to fake chunker", e)
         chunks = _fake_chunks(pdf_path)
 

@@ -1,0 +1,9 @@
+.git
+.env
+.env.local
+.venv
+**/__pycache__
+frontend/node_modules
+frontend/dist
+data/hf_cache
+data/figures

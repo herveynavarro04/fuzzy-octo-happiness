@@ -11,7 +11,7 @@ name: rag-agent
 
 x-env: &env
   env_file:
-    - ../.env
+    - ${RAG_ENV_FILE:-../.env}
 
 services:
   postgres:
@@ -26,7 +26,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 5s
@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -59,7 +59,7 @@ services:
     volumes:
       - osdata:/usr/share/opensearch/data
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -E 'green|yellow'"]
       interval: 10s
@@ -87,8 +87,9 @@ services:
       PAPER_PATH: /resources/article.pdf
     volumes:
       - datavol:/app/data
+      - ../data/eval_questions.jsonl:/app/data/eval_questions.jsonl:ro
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
@@ -106,38 +107,31 @@ services:
     depends_on:
       - api
     ports:
-      - "5173:5173"
-    environment:
-      VITE_API_URL: http://api:8000
+      - "127.0.0.1:5173:5173"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:5173/ > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ > /dev/null || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 20
       start_period: 15s
 
-  # --------- Perfil "models": embeddings + reranker ---------
-  # Notas (sin verificar en macOS/CPU — ver HANDOFF.md):
-  #   * El reranker nvidia/llama-nemotron-rerank-1b-v2 requiere --trust-remote-code
-  #     y sirve la clasificación por la API de scoring (/v1/score). Ver model card.
-  #   * nvidia/Nemotron-3-Embed-1B-BF16 recomienda una versión reciente de vLLM;
-  #     pinned a 0.11.0 porque añadió soporte limpio al endpoint /v1/embeddings.
-  #     Confirmar flags con la model card antes de arrancar.
+  # --------- Perfil "models": embeddings + reranker (CUDA) ---------
   vllm-embed:
-    image: vllm/vllm-openai:v0.11.0
+    image: vllm/vllm-openai:v0.25.0
     profiles: ["models"]
+    gpus: all
     restart: unless-stopped
     environment:
       HF_HOME: /models
-      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - hfcache:/models
+      - ../scripts/download_models.py:/app/scripts/download_models.py:ro
     command:
       - "--model"
       - "nvidia/Nemotron-3-Embed-1B-BF16"
-      - "--task"
-      - "embed"
-      - "--trust-remote-code"
+      - "--gpu-memory-utilization"
+      - "${EMBED_GPU_MEMORY_UTILIZATION:-0.40}"
       - "--served-model-name"
       - "nvidia/Nemotron-3-Embed-1B-BF16"
       - "--port"
@@ -146,19 +140,24 @@ services:
       - "8001:8000"
 
   vllm-rerank:
-    image: vllm/vllm-openai:v0.11.0
+    image: vllm/vllm-openai:v0.25.0
     profiles: ["models"]
+    gpus: all
     restart: unless-stopped
     environment:
       HF_HOME: /models
-      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - hfcache:/models
+      - ../scripts/download_models.py:/app/scripts/download_models.py:ro
+      - ./nemotron-rerank.jinja:/config/nemotron-rerank.jinja:ro
     command:
       - "--model"
       - "nvidia/llama-nemotron-rerank-1b-v2"
-      - "--task"
-      - "score"
+      - "--gpu-memory-utilization"
+      - "${RERANK_GPU_MEMORY_UTILIZATION:-0.35}"
+      - "--chat-template"
+      - "/config/nemotron-rerank.jinja"
       - "--trust-remote-code"
       - "--served-model-name"
       - "nvidia/llama-nemotron-rerank-1b-v2"
@@ -171,12 +170,14 @@ services:
   vllm-vlm:
     image: vllm/vllm-openai:v0.11.0
     profiles: ["ingest"]
+    gpus: all
     restart: unless-stopped
     environment:
       HF_HOME: /models
-      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - hfcache:/models
+      - ../scripts/download_models.py:/app/scripts/download_models.py:ro
     command:
       - "--model"
       - "Qwen/Qwen2.5-VL-7B-Instruct"
@@ -201,7 +202,7 @@ services:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
     command: ["http", "frontend:5173"]
     ports:
-      - "4040:4040"
+      - "127.0.0.1:4040:4040"
 
 volumes:
   pgdata:

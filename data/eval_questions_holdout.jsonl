@@ -1,0 +1,18 @@
+{"question":"¿Qué significa una calificación de 1 en la evaluación temática?","expected_section":"","expected_page":9}
+{"question":"¿Cuál era el máximo total que podía recibir cada estudio en el filtro temático?","expected_section":"","expected_page":9}
+{"question":"¿Qué umbral mínimo de puntos exigía la selección temática?","expected_section":"","expected_page":9}
+{"question":"¿Cómo resolvieron los desacuerdos entre los evaluadores en el proceso temático?","expected_section":"","expected_page":9}
+{"question":"¿Cuántas publicaciones atribuye la Tabla 3 a Alemania?","expected_section":"","expected_page":9}
+{"question":"¿Qué proporción del proceso de una tarea captura la métrica de progreso de AgentBoard?","expected_section":"","expected_page":45}
+{"question":"¿Cómo combina ReAct el razonamiento con las acciones?","expected_section":"","expected_page":43}
+{"question":"¿Qué información engañosa deben ignorar los agentes en el corpus OEDD?","expected_section":"","expected_page":37}
+{"question":"¿Qué hacen más breves y claras los métodos de EASYTOOL?","expected_section":"","expected_page":37}
+{"question":"¿Cuántas APIs del mundo real contiene ToolBench aproximadamente?","expected_section":"","expected_page":39}
+{"question":"¿Qué envía el framework CoA entre agentes consecutivos?","expected_section":"","expected_page":35}
+{"question":"¿Qué tres tipos de memoria aparecen en CoELA?","expected_section":"","expected_page":35}
+{"question":"¿Con qué objetivo se usa RAG para fundamentar prompts en TRIAGEAGENT y ColaCare?","expected_section":"","expected_page":35}
+{"question":"¿Qué intervalo de años abarcan los estudios que examinó el survey?","expected_section":"","expected_page":8}
+{"question":"¿Cuántas preguntas de investigación organizan la revisión?","expected_section":"","expected_page":1}
+{"question":"¿Qué ingredientes necesito para hacer un pastel de chocolate?","expected_section":"none","expected_page":0}
+{"question":"¿En qué año se inauguró el metro de Ciudad de México?","expected_section":"none","expected_page":0}
+{"question":"¿Cuál es la ruta más corta entre Monterrey y Saltillo?","expected_section":"none","expected_page":0}

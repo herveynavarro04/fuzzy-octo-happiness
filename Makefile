@@ -1,10 +1,13 @@
-.PHONY: smoke up down logs ingest seed eval build-frontend
+.PHONY: smoke smoke-check up up-cpu down logs ingest seed eval eval-cpu-real build-frontend
 
 ENV_FILE ?= .env
 COMPOSE = docker compose -f infra/docker-compose.yml --env-file $(ENV_FILE)
 
 up:
 	$(COMPOSE) up -d --build postgres redis opensearch api frontend
+
+up-cpu:
+	$(COMPOSE) -f infra/docker-compose.cpu.yml up -d --build
 
 down:
 	$(COMPOSE) down
@@ -22,7 +25,10 @@ seed:
 	$(COMPOSE) exec -T api python /app/scripts/seed_runs.py 30 || true
 
 eval:
-	$(COMPOSE) exec -T api python /app/scripts/eval.py data/eval_questions.example.jsonl
+	$(COMPOSE) exec -T api python /app/scripts/eval_retrieval.py -k 5
+
+eval-cpu-real:
+	bash scripts/eval_cpu_real.sh
 
 # ---------------- smoke ----------------
 # 1. (re)crea .env desde .env.example si falta
@@ -44,18 +50,24 @@ smoke:
 	$(COMPOSE) exec -T api python -m retrieval.ingest chunks
 	$(COMPOSE) exec -T api python -m retrieval.ingest embeddings
 	$(COMPOSE) exec -T api python -m retrieval.ingest load
+	$(MAKE) smoke-check
+
+smoke-check:
 	@echo "--- single mode question ---"
 	@curl -sf -X POST http://localhost:8000/ask \
 	  -H 'content-type: application/json' \
-	  -d '{"question":"¿De qué trata el artículo?","mode":"single"}' | tee /tmp/ans_single.json | head -c 400 ; echo
+	  -d '{"question":"¿De qué trata el artículo?","mode":"single"}' -o /tmp/ans_single.json
+	@head -c 400 /tmp/ans_single.json && echo
 	@echo "--- chat mode question ---"
 	@curl -sf -X POST http://localhost:8000/ask \
 	  -H 'content-type: application/json' \
-	  -d '{"question":"¿Qué herramientas usan los agentes?","mode":"chat"}' | tee /tmp/ans_chat.json | head -c 400 ; echo
+	  -d '{"question":"¿Qué herramientas usan los agentes?","mode":"chat"}' -o /tmp/ans_chat.json
+	@head -c 400 /tmp/ans_chat.json && echo
 	@echo "--- /admin/stats ---"
-	@TOK=$$(grep '^ADMIN_TOKEN=' $(ENV_FILE) | cut -d= -f2); \
-	  curl -sf -H "x-admin-token: $$TOK" http://localhost:8000/admin/stats | tee /tmp/stats.json | head -c 400 ; echo
-	@python -c "import json,sys; s=json.load(open('/tmp/stats.json')); assert s['runs']>=2, s; print('SMOKE OK runs=', s['runs'])"
+	@TOK=$$(grep '^ADMIN_TOKEN=' $(ENV_FILE) | cut -d= -f2- | tr -d '\r'); \
+	  curl -sf -H "x-admin-token: $$TOK" http://localhost:8000/admin/stats -o /tmp/stats.json
+	@head -c 400 /tmp/stats.json && echo
+	@python3 -c "import json,sys; s=json.load(open('/tmp/stats.json')); assert s['runs']>=2, s; print('SMOKE OK runs=', s['runs'])"
 
 build-frontend:
 	cd frontend && npm install && npm run build

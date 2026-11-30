@@ -4,7 +4,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends curl libnuma1 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -23,10 +23,11 @@ RUN pip install --no-cache-dir \
     /app/retrieval \
     /app/backend
 
-# Docling es opcional; si falla en esta plataforma el ingest cae al
-# chunker falso (ver retrieval/chunker.py). No bloqueamos el build.
-RUN pip install --no-cache-dir docling==2.37.0 || \
-    echo "WARN: docling not installed; ingest will use fake chunker"
+# Docling se ejecuta en CPU en el API. Los servidores de inferencia que
+# usan CUDA tienen sus propias imágenes.
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+        torch==2.10.0 torchvision==0.25.0 && \
+    pip install --no-cache-dir docling==2.37.0
 
 EXPOSE 8000
 
