@@ -6,6 +6,7 @@ evidence_dir=/tmp/rag-concurrent
 mkdir -p "$evidence_dir"
 cp .env.example "$work/demo.env"
 printf '\nFAKE_MODELS=true\nADMIN_TOKEN=ci-demo-only\n' >>"$work/demo.env"
+export RAG_ENV_FILE="$work/demo.env"
 compose=(docker compose -f infra/docker-compose.yml --env-file "$work/demo.env")
 gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
 export CPU_LLM_MODEL=qwen2.5:1.5b
@@ -65,6 +66,7 @@ print(json.dumps({"health": health, "question": question, "answer": result, "run
 assert health == {"ok": True, "fake_models": False}
 assert result["answer"]["found_in_paper"] and result["answer"]["citations"]
 assert result["answer"]["answer"].strip()
+assert not result["answer"]["answer"].startswith(("El artículo dice:", "Pasaje de "))
 assert not result["cache_hit"] and run["id"] == result["run_id"]
 assert run["model"] == os.environ["CPU_LLM_MODEL"] and run["output_tokens"] > 0
 PYTHON

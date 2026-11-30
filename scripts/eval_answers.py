@@ -92,7 +92,10 @@ def main(path: Path, base_url: str, out_csv: Path, *, resume: bool = False, retr
             cita_ok  = not is_rejection and _cite_ok(expected_section, expected_page, citations)
             rechazo_ok = (is_rejection
                           and not ans.get("found_in_paper", True)
-                          and "no está en el artículo" in ans.get("answer", "").lower())
+                          and ans.get("answer", "").strip().lower() in {
+                              "no está en el artículo.",
+                              "no encontré evidencia suficiente para responder en el pdf.",
+                          })
 
             row = {
                 "question": q["question"],

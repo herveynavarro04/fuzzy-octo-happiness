@@ -40,6 +40,10 @@ _TERMS = {
     "envia": "passes", "consecutivos": "sequence", "fundamentar": "ground",
     "intervalo": "between", "anos": "years", "cuantas": "number", "cuantos": "number",
     "estudios": "studies", "tabla": "table", "figura": "figure",
+    "breve": "brief", "clara": "clear", "resultados": "results",
+    "hallazgos": "findings", "metodologia": "methodology", "metodos": "methods",
+    "conclusion": "conclusion", "conclusiones": "conclusion", "discusion": "discussion",
+    "resumen": "abstract", "concluyen": "conclusion",
 }
 _STOP = set(
     "about article articulo puede pueden tiene tienen quien quienes explica describe "
@@ -61,40 +65,19 @@ def anchors(question: str) -> tuple[set[str], set[str]]:
 def lexical_query(question: str) -> str:
     terms, named = anchors(question)
     variants = {term[:-1] for term in terms if len(term) > 5 and term.endswith("s")}
+    if "results" in terms or "findings" in terms:
+        variants.update({"findings", "results", "discussion"})
     return " ".join(sorted(terms | named | variants)) or question
 
 
-def structured_fact(question: str, chunks: list[Chunk]) -> tuple[str, Chunk] | None:
-    """Extract values only from explicit statements with matching scope."""
-    query = normalize(question)
-    scale = re.search(r"\b(?:calificacion|puntuacion|valor|score) (?:de )?([0-9]+)\b", query)
-    threshold = re.search(r"\b(?:umbral minimo|minimo de puntos|minimum threshold)\b", query)
-    maximum = re.search(r"\b(?:maximo total|puntuacion maxima|maximum total)\b", query)
-    period = re.search(r"\b(?:intervalo de anos|periodo de publicacion|publication period)\b", query)
-    for chunk in chunks:
-        if chunk.section.casefold() == "references":
-            continue
-        if scale:
-            value = re.search(rf'\({scale[1]}\) means "([^"]+)"', chunk.text, re.I)
-            if value:
-                meanings = {"no": "no", "partially": "parcialmente", "yes": "sí"}
-                meaning = meanings.get(value[1].lower(), value[1])
-                return f"Una puntuación de {scale[1]} significa «{meaning}».", chunk
-        if threshold:
-            value = re.search(r"minimum inclusion threshold\s*\(total score\s*[≥>]\s*(\d+)", chunk.text, re.I)
-            if value:
-                return f"El umbral mínimo de inclusión es de {value[1]} puntos.", chunk
-        if maximum:
-            value = re.search(r"maximum possible (?:total )?score of (\d+)", chunk.text, re.I)
-            if value:
-                return f"La puntuación máxima total es de {value[1]} puntos.", chunk
-        if period:
-            value = re.search(r"(?:papers|studies) published between (\d{4}) and (\d{4})", chunk.text, re.I)
-            if value:
-                return f"La revisión incluyó estudios publicados entre {value[1]} y {value[2]}.", chunk
-    return None
-
-
+def heading_terms(question: str) -> set[str]:
+    """Translate ordinary section names into searchable PDF headings."""
+    terms, _ = anchors(question)
+    headings = terms & {"abstract", "introduction", "methodology", "methods",
+                        "results", "findings", "discussion", "conclusion"}
+    if {"results", "findings"} & headings:
+        headings.add("discussion")
+    return headings
 def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, bool] | None:
     terms, named = anchors(question)
     query = normalize(question)
@@ -128,21 +111,3 @@ def candidate_excerpt(question: str, chunks: list[Chunk]) -> tuple[str, Chunk, b
     if len(text) > 420:
         text = text[:420].rsplit(" ", 1)[0] + "…"
     return text, chunk, supported
-
-
-def bibliographic_answer(question: str, chunks: list[Chunk]) -> tuple[str, Chunk] | None:
-    text = normalize(question)
-    authors = next((chunk for chunk in chunks if chunk.text.count("·") >= 3
-                    and not chunk.text.startswith("Keywords")), None)
-    if authors and re.fullmatch(r"(?:cual es el |dime el |what is the )?(?:titulo|title)(?: (?:del articulo|of the article|of the paper))?", text):
-        return authors.section, authors
-    if authors and re.fullmatch(r"(?:(?:quienes son los |who are the )?(?:autores|authors)(?: (?:del articulo|of the paper))?|(?:quien escribio|who wrote) (?:el articulo|the article|the paper))", text):
-        return re.sub(r"\s+\d+(?:,\d+)*\b", "", " ".join(authors.text.split())), authors
-    published = next((chunk for chunk in chunks if "Published online:" in chunk.text), None)
-    if published and re.fullmatch(r"(?:cuando|en que (?:ano|revista(?: y ano)?|ano y revista)|where|when|in which journal) (?:se publico el articulo|was the (?:article|paper) published)", text):
-        date = published.text.partition("Published online:")[2].partition("©")[0].strip()
-        venue = ""
-        if published.section.startswith("From language to action: a review of large language models"):
-            venue = " en Artificial Intelligence Review"
-        return f"El artículo se publicó{venue} el {date}.", published
-    return None

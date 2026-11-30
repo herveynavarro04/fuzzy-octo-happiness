@@ -715,13 +715,15 @@ memoria simultánea. El archivo `.env` se conserva y el índice de CPU
 Con memoria suficiente, `CPU_EMBED_SERVER=vllm make up-cpu` mantiene vLLM
 activo para las consultas nuevas.
 
-En la demo CPU, el saludo y la pregunta general sobre el tema del artículo
-tienen una ruta breve. La respuesta general se vincula al resumen indexado.
-Las demás preguntas buscan primero con recuperación híbrida y usan BM25
-si los embeddings tardan demasiado. Dan a Ollama hasta 20 s
-para generar. Si el modelo tarda más o devuelve un formato inválido, la
-interfaz identifica el pasaje recuperado como evidencia para consultar.
-Ollama conserva el modelo caliente hasta 15 minutos de inactividad.
+En la demo CPU, las consultas sobre el tema, el abstract y la conclusión
+buscan secciones en el PDF indexado. El agente combina esos pasajes con la
+recuperación híbrida y solicita a Ollama una respuesta con citas. Solo
+incorpora el turno anterior a la búsqueda en seguimientos explícitos.
+Si los embeddings tardan demasiado, la búsqueda puede seguir por BM25.
+Ollama tiene hasta 50 s para generar. Si agota ese tiempo o su respuesta
+carece de referencias, el agente puede mostrar un pasaje recuperado o
+explicar que no encontró evidencia suficiente. Los metadatos y ciertas
+cifras explícitas se cotejan directamente con su fuente.
 
 Para medir el flujo real por lotes con vLLM, ejecuta `make eval-cpu-real`.
 La primera fase usa vLLM y OpenSearch para recuperar los pasajes y guardar en

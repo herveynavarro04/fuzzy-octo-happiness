@@ -11,7 +11,7 @@ name: rag-agent
 
 x-env: &env
   env_file:
-    - ../.env
+    - ${RAG_ENV_FILE:-../.env}
 
 services:
   postgres:
